@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import MobilePostsPreview from "./MobilePostsPreview";
 import ProjectCover from "./ProjectCover";
 import { POSTS_HASH, type HomeProject } from "./types";
@@ -111,7 +112,12 @@ export default function MobileProjects({ projects }: { projects: HomeProject[] }
     <>
       <MobilePostsPreview projects={projects} onOpen={openOverlay} buttonRef={triggerRef} />
 
-      {open ? (
+      {/* Rendered straight into <body>: the preview sits inside the homepage's
+          scroll-reveal wrapper, which is transparent and shifted until it is
+          scrolled into view, and a transformed ancestor would trap this fixed
+          overlay inside it. Arriving from an article's back arrow (/#posts)
+          the overlay opened invisibly that way, with the page scroll locked. */}
+      {open ? createPortal(
         <div
           role="dialog"
           aria-modal="true"
@@ -155,7 +161,8 @@ export default function MobileProjects({ projects }: { projects: HomeProject[] }
           ) : (
             <p className="px-6 pt-10 text-center text-brand-ink/70">פרויקטים יתווספו בקרוב</p>
           )}
-        </div>
+        </div>,
+        document.body,
       ) : null}
     </>
   );
