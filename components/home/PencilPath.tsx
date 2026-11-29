@@ -11,16 +11,19 @@ export type ArchDrawnFlag = Window & { __archDrawn?: boolean };
 type Pt = { x: number; y: number };
 
 const DESKTOP_QUERY = "(min-width: 900px)";
-// The line is drawn down to this far down the viewport: the bottom of the screen.
+// The line is drawn down to this far down the viewport: the bottom of the
+// screen. While the visitor scrolls up, the eraser works up to a fifth of
+// the screen from the bottom.
 const PEN_AT = 0.97;
+const ERASE_AT = 0.8;
 // Spacing of the precomputed samples along the line, in px.
 const STEP = 6;
 // Room between the text and the frame drawn round it.
 const FRAME_PAD = 28;
 // The pencil's pace, in px per second, whatever the scrolling: the arch's
 // pace for most of the line, quicker over the last stretch and the signature.
-const DRAW_SPEED = 400;
-const FINISH_SPEED = 700;
+const DRAW_SPEED = 500;
+const FINISH_SPEED = 800;
 const FINISH_STRETCH = 600;
 // The arch is an svg drawn at its own scale (viewBox 340 wide); the pencil,
 // its line width and its paper grain here are multiplied by that scale so
@@ -127,29 +130,73 @@ function buildRoute(
   const archD = `M${X(334)},${Y(60)} L${X(122)},${Y(60)} A${(60 * k).toFixed(1)},${(60 * k).toFixed(1)} 0 0 0 ${X(122)},${Y(180)} L${X(334)},${Y(180)}`;
   if (archOnly) return { arch: archD, main: [], signature: [], scale: k };
   const start = { x: o.x + 334 * k, y: o.y + 180 * k };
-  // Out of the arch's end the line bends straight down.
-  const pts: Pt[] = [
-    start,
-    { x: start.x + 18, y: start.y + 3 },
-    { x: start.x + 32, y: start.y + 20 },
-    { x: start.x + 38, y: start.y + 48 },
-  ];
+  // Out of the arch's end the line carries on a little to the right first.
+  const W = box.clientWidth;
+  const pts: Pt[] = [start, { x: start.x + between(50, 64), y: start.y + between(1, 3) }];
 
-  // Down to `to`: the line heads down, never to and fro. It drifts across
-  // only as far as it must (easing in and out) and wobbles gently, the
-  // wobble fading out towards both ends so each bend is met calmly.
-  const descend = (to: Pt) => {
+  // Down to `to` the way a hand doodles it: a short run sideways, a rounded
+  // drop, a short run the other way or the same, and so on: always heading
+  // down, with small, uneven moves left and right around a centre that
+  // drifts towards the target. The last run arrives moving in direction
+  // `arrive` (+1 right, -1 left) so the line flows straight on into what
+  // comes next. Corners are cut and rounded off.
+  const wander = (to: Pt, arrive: number) => {
     const fr = pts[pts.length - 1];
-    const n = Math.max(1, Math.floor((to.y - fr.y) / 80));
-    let side = R() < 0.5 ? 1 : -1;
-    for (let i = 1; i < n; i++) {
-      const t = i / n;
-      const e = t * t * (3 - 2 * t);
-      const taper = Math.sin(Math.PI * t);
-      pts.push({ x: fr.x + (to.x - fr.x) * e + side * between(6, 18) * taper, y: fr.y + (to.y - fr.y) * t });
-      side = -side;
+    const span = to.y - fr.y;
+    // Steps long enough for every corner to round off properly.
+    const m = Math.max(1, Math.round(span / 85));
+    const weights = Array.from({ length: m }, () => between(0.75, 1.35));
+    const sum = weights.reduce((acc, w) => acc + w, 0);
+    // Keep to the column, but never pull the line back from where it is.
+    const lo = Math.min(W * 0.1, fr.x);
+    const hi = Math.max(W * 0.9, fr.x);
+    const corners: Pt[] = [fr];
+    let x = fr.x;
+    let y = fr.y;
+    weights.forEach((w, i) => {
+      // The drop, slightly slanted now and then.
+      y += (span * w) / sum;
+      x += R() < 0.35 ? between(-26, 26) : between(-6, 6);
+      x = Math.min(hi, Math.max(lo, x));
+      // The last drop lands beside the target, on the side that lets the
+      // final run head `arrive`, slanting across if it has to.
+      if (i === m - 1 && (Math.sign(to.x - x) !== arrive || Math.abs(to.x - x) < 40)) x = to.x - arrive * 60;
+      corners.push({ x, y });
+      // The run sideways.
+      let nx: number;
+      if (i === m - 1) {
+        nx = to.x;
+      } else {
+        const centre = fr.x + (to.x - fr.x) * ((i + 1) / m);
+        const reach = R() < 0.3 ? between(110, 200) : between(50, 110);
+        nx = centre + (R() < 0.5 ? -1 : 1) * reach * between(0.5, 1);
+        // Before the last run, stand on the far side so it heads `arrive`.
+        if (i === m - 2) nx = arrive > 0 ? Math.min(nx, to.x - 60) : Math.max(nx, to.x + 60);
+        nx = Math.min(hi, Math.max(lo, nx));
+      }
+      x = nx;
+      corners.push({ x, y: y + between(-4, 4) });
+    });
+    corners[corners.length - 1] = to;
+    // Round each corner: replace it by two points a little way along its
+    // two sides, so the curve through them turns in a small arc.
+    for (let i = 1; i < corners.length; i++) {
+      const p = corners[i - 1];
+      const v = corners[i];
+      const n = corners[i + 1];
+      if (!n) {
+        pts.push(v);
+        break;
+      }
+      const c = between(20, 26);
+      const lp = Math.hypot(p.x - v.x, p.y - v.y);
+      const ln = Math.hypot(n.x - v.x, n.y - v.y);
+      if (lp < 1 || ln < 1) continue;
+      const cp = Math.min(c, lp / 2.2) / lp;
+      const cn = Math.min(c, ln / 2.2) / ln;
+      pts.push({ x: v.x + (p.x - v.x) * cp, y: v.y + (p.y - v.y) * cp });
+      pts.push({ x: v.x + (n.x - v.x) * cn, y: v.y + (n.y - v.y) * cn });
     }
-    pts.push(to);
   };
 
   // A soft, slightly squared loop round the text (a superellipse), entered
@@ -202,11 +249,10 @@ function buildRoute(
     const from = clockwise ? 255 : 285;
     const span = between(214, 226);
     // In from above, round the text, and out with an easy bend down.
-    // The line eases into the frame's top edge almost level, so the turn
-    // from heading down to running along the top is gradual.
+    // The line runs level into the frame's top edge.
     const e = at(from);
-    descend({ x: e.x - dir * 84, y: e.y - 34 });
-    pts.push({ x: e.x - dir * 44, y: e.y - 8 }, e);
+    wander({ x: e.x - dir * 70, y: e.y - 4 }, dir);
+    pts.push(e);
     for (let d = 12; d <= span; d += 12) pts.push(at(from + dir * d));
     const end = pts[pts.length - 1];
     pts.push({ x: end.x - dir * 24, y: end.y + 6 }, { x: end.x - dir * 38, y: end.y + 34 });
@@ -222,7 +268,7 @@ function buildRoute(
   const oy = so.y + (sr.height - SIG_BOX.h * SIG_SCALE) / 2;
   const signature = SIGNATURE.map((s) => s.map((q) => ({ x: ox + q.x * SIG_SCALE, y: oy + q.y * SIG_SCALE })));
   const m0 = signature[0][0];
-  descend({ x: m0.x - 26, y: m0.y - 8 });
+  wander({ x: m0.x - 26, y: m0.y - 8 }, 1);
   // Points too close together make the curve kink; keep them apart. And no
   // point may send the line back the way it came: drop any where it would
   // turn by more than 110 degrees.
@@ -290,6 +336,10 @@ export default function PencilPath() {
     let ymax: number[] = [];
     // Phones: only the arch, and once drawn it stays (no eraser).
     let keep = false;
+    // Which way the visitor is scrolling: the eraser reaches higher while
+    // they scroll up.
+    let goingUp = false;
+    let lastY = window.scrollY;
     let cur = 0;
     let k = 1;
     let archLen = Infinity;
@@ -343,7 +393,7 @@ export default function PencilPath() {
       if (reduce) return len + sigLen;
       const total = len + sigLen;
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) return total;
-      const edge = window.innerHeight * PEN_AT - box.getBoundingClientRect().top;
+      const edge = window.innerHeight * (goingUp ? ERASE_AT : PEN_AT) - box.getBoundingClientRect().top;
       let i = 0;
       while (i < ymax.length && ymax[i] < edge) i++;
       const t = i >= ymax.length ? total : Math.min(len, i * STEP);
@@ -439,7 +489,13 @@ export default function PencilPath() {
     const ro = new ResizeObserver(rebuild);
     ro.observe(box);
     document.fonts?.ready.then(build);
-    window.addEventListener("scroll", schedule, { passive: true });
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y !== lastY) goingUp = y < lastY;
+      lastY = y;
+      schedule();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener(ARCH_DRAWN_EVENT, schedule);
     desktop.addEventListener("change", rebuild);
     build();
@@ -448,7 +504,7 @@ export default function PencilPath() {
       cancelAnimationFrame(raf);
       clearTimeout(resizeTimer);
       ro.disconnect();
-      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener(ARCH_DRAWN_EVENT, schedule);
       desktop.removeEventListener("change", rebuild);
     };
