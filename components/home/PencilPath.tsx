@@ -105,9 +105,10 @@ function smooth(pts: Pt[]): string {
 // [data-pencil-frame] and running round it in a soft loop that stays open on
 // one side, then on to the signature ([data-pencil-sig]). Returns the main
 // line and the signature strokes, or null when the parts aren't there.
+// Phones (archOnly) get just the arch.
 function buildRoute(
   box: HTMLElement,
-  vertical: boolean,
+  archOnly: boolean,
 ): { arch: string; main: Pt[]; signature: Pt[][]; scale: number } | null {
   const arch = box.querySelector<SVGSVGElement>("[data-pencil-arch]");
   const sigEl = box.querySelector<HTMLElement>("[data-pencil-sig]");
@@ -125,30 +126,11 @@ function buildRoute(
   const Y = (y: number) => (o.y + y * k).toFixed(1);
   // The arch itself, where the arch's own svg has it: the line starts here.
   const archD = `M${X(334)},${Y(60)} L${X(122)},${Y(60)} A${(60 * k).toFixed(1)},${(60 * k).toFixed(1)} 0 0 0 ${X(122)},${Y(180)} L${X(334)},${Y(180)}`;
+  if (archOnly) return { arch: archD, main: [], signature: [], scale: k };
   const start = { x: o.x + 334 * k, y: o.y + 180 * k };
-  // Phones (vertical): the line bends straight down out of the arch.
-  const pts: Pt[] = vertical
-    ? [start, { x: start.x + 18, y: start.y + 3 }, { x: start.x + 32, y: start.y + 20 }, { x: start.x + 38, y: start.y + 48 }]
-    : [start, { x: start.x + 18, y: start.y + 2 }];
+  const pts: Pt[] = [start, { x: start.x + 18, y: start.y + 2 }];
   let heading = 1; // +1 moving right, -1 moving left
   let first = true;
-
-  // Phones: almost straight down to `to`, easing across sideways on the way,
-  // with a gentle wobble.
-  const descend = (to: Pt) => {
-    const fr = pts[pts.length - 1];
-    const n = Math.max(1, Math.floor((to.y - fr.y) / 80));
-    let side = R() < 0.5 ? 1 : -1;
-    for (let i = 1; i < n; i++) {
-      const t = i / n;
-      const e = t * t * (3 - 2 * t);
-      // The wobble fades out towards both ends, so turns are met calmly.
-      const taper = Math.sin(Math.PI * t);
-      pts.push({ x: fr.x + (to.x - fr.x) * e + side * between(6, 16) * taper, y: fr.y + (to.y - fr.y) * t });
-      side = -side;
-    }
-    pts.push(to);
-  };
 
   // Sweeps from the current point down to `to`, arriving there moving in
   // direction `arrive`. Turns alternate sides; how many, how wide and how
@@ -265,16 +247,13 @@ function buildRoute(
     const tl = rel(r.left, r.top);
     const cx = tl.x + r.width / 2;
     const cy = tl.y + r.height / 2;
-    // Phones have less room: a closer frame.
-    const pad = vertical ? 16 : FRAME_PAD;
-    let a = r.width / 2 + pad + between(-6, 10);
+    let a = r.width / 2 + FRAME_PAD + between(-6, 10);
     // Even a one-line part gets a real loop round it.
-    let b = Math.max(vertical ? 48 : 58, r.height / 2 + pad) + between(-4, 8);
-    const p = vertical ? between(2.6, 3) : between(2.6, 3.6);
+    let b = Math.max(58, r.height / 2 + FRAME_PAD) + between(-4, 8);
+    const p = between(2.6, 3.6);
     // The loop must never cross the text. A rounded loop cuts the corners of
     // the block it surrounds, so grow it until each corner of the text, plus
-    // a margin, is inside. On a phone it may not get wider than the screen;
-    // there it grows taller instead.
+    // a margin, is inside.
     const cornerX = r.width / 2 + 12;
     const cornerY = r.height / 2 + 12;
     const reach = (cornerX / a) ** p + (cornerY / b) ** p;
@@ -282,11 +261,6 @@ function buildRoute(
       const grow = reach ** (1 / p);
       a *= grow;
       b *= grow;
-    }
-    const maxA = vertical ? Math.min(cx, W - cx) - 4 : Infinity;
-    if (a > maxA && maxA > cornerX + 4) {
-      a = maxA;
-      b = Math.max(b, cornerY / (1 - (cornerX / a) ** p) ** (1 / p));
     }
     const wob = between(0, Math.PI * 2);
     const at = (deg: number): Pt => {
@@ -304,19 +278,8 @@ function buildRoute(
     const dir = clockwise ? 1 : -1;
     const from = clockwise ? 255 : 285;
     const span = between(214, 226);
-    if (vertical) {
-      const e = at(from);
-      descend({ x: e.x - dir * 44, y: e.y - 40 });
-      pts.push(e);
-    } else {
-      sweepTo(at(from), dir);
-    }
+    sweepTo(at(from), dir);
     for (let d = 12; d <= span; d += 12) pts.push(at(from + dir * d));
-    if (vertical) {
-      const end = pts[pts.length - 1];
-      // Leave the loop with an easy bend down.
-      pts.push({ x: end.x - dir * 24, y: end.y + 6 }, { x: end.x - dir * 38, y: end.y + 34 });
-    }
     heading = -dir;
     clockwise = R() < 0.7 ? !clockwise : clockwise;
   }
@@ -329,8 +292,7 @@ function buildRoute(
   const oy = so.y + (sr.height - SIG_BOX.h * SIG_SCALE) / 2;
   const signature = SIGNATURE.map((s) => s.map((q) => ({ x: ox + q.x * SIG_SCALE, y: oy + q.y * SIG_SCALE })));
   const m0 = signature[0][0];
-  if (vertical) descend({ x: m0.x - 18, y: m0.y - 12 });
-  else sweepTo({ x: m0.x - 26, y: m0.y - 8 }, 1);
+  sweepTo({ x: m0.x - 26, y: m0.y - 8 }, 1);
   // Points too close together make the curve kink; keep them apart. And no
   // point may send the line back the way it came: drop any where it would
   // turn by more than 110 degrees.
@@ -356,10 +318,9 @@ function buildRoute(
 }
 
 // Homepage: the gray pencil draws the slogan arch and carries on drawing as
-// the visitor scrolls. On desktop its line snakes down; on phones (screen by
-// screen) it runs almost straight down. Either way it loops round each part
-// of the text and ends in Miri's signature, and scrolling back up rubs it out
-// with the eraser.
+// the visitor scrolls: its line snakes down, loops round each part of the
+// text and ends in Miri's signature, and scrolling back up rubs it out with
+// the eraser. On phones (screen by screen) the pencil draws only the arch.
 export default function PencilPath() {
   const svgRef = useRef<SVGSVGElement>(null);
   const filterRef = useRef<SVGFilterElement>(null);
@@ -410,8 +371,8 @@ export default function PencilPath() {
       lineG.setAttribute("stroke-width", String(2.3 * k));
       ghost.setAttribute("stroke-width", String(1.2 * k));
       ghost.setAttribute("transform", `translate(${0.9 * k} ${0.7 * k})`);
-      // One line: the arch, then the route on from its end.
-      const d = `${route.arch} ${smooth(route.main).replace(/^M[^ ]+/, "")}`;
+      // One line: the arch, then the route on from its end (none on phones).
+      const d = route.main.length ? `${route.arch} ${smooth(route.main).replace(/^M[^ ]+/, "")}` : route.arch;
       main.setAttribute("d", d);
       ghost.setAttribute("d", d);
       len = main.getTotalLength();
