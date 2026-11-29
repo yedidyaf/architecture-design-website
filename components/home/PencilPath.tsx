@@ -142,7 +142,7 @@ function buildRoute(
     // wobble, instead of sweeping from side to side. It drops in a column on
     // the side it is heading towards; heading away, it turns once first.
     const column = to.x - arrive * between(70, 160);
-    if (gap > 150 && R() < 0.6) {
+    if (gap > 150 && R() < 0.85) {
       if (Math.sign(column - from.x) !== heading && gap > 260) {
         const r = between(34, 54);
         let tx = heading > 0 ? W * between(0.7, 0.98) : W * between(0.02, 0.3);
@@ -162,20 +162,22 @@ function buildRoute(
     }
     const firstSide = heading;
     const lastSide = -arrive;
-    let n = Math.max(1, Math.round(gap / 150));
+    // Few turns: the line heads down rather than to and fro.
+    let n = Math.max(1, Math.round(gap / 230));
     if ((n % 2 === 1) !== (firstSide === lastSide)) n += 1;
     // No turn so tight it reads as a point: in a short gap, fewer turns.
-    while (n > 2 && gap / n / 2 < 34) n -= 2;
+    while (n > 2 && gap / n / 2.5 < 34) n -= 2;
     const weights = Array.from({ length: n }, () => between(0.6, 1.5));
     const sum = weights.reduce((a, w) => a + w, 0);
     // Turn radii: shares of the gap, so the last run lands exactly at the
-    // target's height. Leaving the arch, the first turn is a roomy one and
-    // the others share what is left.
-    const radii = weights.map((w) => (gap * w) / sum / 2);
+    // target's height. Each turn takes 2.5 radii of height: the turn itself
+    // (2r) and its run, which slopes down by half a radius. Leaving the arch,
+    // the first turn is a roomy one and the others share what is left.
+    const radii = weights.map((w) => (gap * w) / sum / 2.5);
     if (first && radii[0] < 36) {
       const rest = sum - weights[0];
-      radii[0] = n === 1 ? gap / 2 : Math.min(36, gap / 4);
-      if (n > 1) for (let k = 1; k < n; k++) radii[k] = ((gap / 2 - radii[0]) * weights[k]) / rest;
+      radii[0] = n === 1 ? gap / 2.5 : Math.min(36, gap / 5);
+      if (n > 1) for (let k = 1; k < n; k++) radii[k] = ((gap / 2.5 - radii[0]) * weights[k]) / rest;
     }
     let y = from.y;
     let x = from.x;
@@ -183,14 +185,15 @@ function buildRoute(
     radii.forEach((r, k) => {
       // A turn now and then stays short, like a little hook.
       const short = R() < 0.35;
+      // Turns stay fairly near the middle: the line swings, it doesn't roam.
       let tx =
         side > 0
           ? short
-            ? W * between(0.5, 0.64)
-            : W * between(0.66, 1.02)
+            ? W * between(0.5, 0.6)
+            : W * between(0.62, 0.84)
           : short
-            ? W * between(0.36, 0.5)
-            : W * between(-0.04, 0.34);
+            ? W * between(0.4, 0.5)
+            : W * between(0.16, 0.38);
       // Room for a full, easy bend after the last run.
       const room = r * 0.75 + 60;
       tx = side > 0 ? Math.max(tx, x + room) : Math.min(tx, x - room);
@@ -202,7 +205,9 @@ function buildRoute(
       // so it never crowds the turn.
       const entry = tx - side * r * 0.75;
       const dx = entry - x;
-      if (Math.abs(dx) > 120) pts.push({ x: x + dx * between(0.4, 0.6), y: y + between(-5, 5) });
+      const drop = r * 0.5; // the run slopes down towards its turn
+      if (Math.abs(dx) > 120) pts.push({ x: x + dx * between(0.4, 0.6), y: y + drop * 0.5 + between(-4, 4) });
+      y += drop;
       pts.push({ x: entry, y });
       pts.push({ x: tx + side * between(0, 6), y: y + r });
       y += 2 * r;
@@ -352,6 +357,8 @@ export default function PencilPath() {
     let strokes: { el: SVGPathElement; len: number }[] = [];
     let sigLen = 0;
     let ymax: number[] = [];
+    // Phones: only the arch, and once drawn it stays (no eraser).
+    let keep = false;
     let cur = 0;
     let k = 1;
     let archLen = Infinity;
@@ -361,6 +368,7 @@ export default function PencilPath() {
     const build = () => {
       const route = buildRoute(box, !desktop.matches);
       if (!route) return;
+      keep = route.main.length === 0;
       k = route.scale;
       // The arch's pencil, at the arch's scale (see ArchSlogan).
       filter.setAttribute("width", String(box.clientWidth + 400));
@@ -376,7 +384,10 @@ export default function PencilPath() {
       main.setAttribute("d", d);
       ghost.setAttribute("d", d);
       len = main.getTotalLength();
-      archLen = 612.5 * k;
+      // Where the arch ends along the line. On phones the line is the arch
+      // alone, so it must not lie past the line's own (measured) end, or a
+      // rounding difference could keep the slogan from ever being typed.
+      archLen = Math.min(612.5 * k, len - 0.5);
       sigG.replaceChildren();
       strokes = route.signature.map((st) => {
         const el = document.createElementNS("http://www.w3.org/2000/svg", "path");
@@ -404,7 +415,8 @@ export default function PencilPath() {
       const edge = window.innerHeight * PEN_AT - box.getBoundingClientRect().top;
       let i = 0;
       while (i < ymax.length && ymax[i] < edge) i++;
-      return i >= ymax.length ? total : Math.min(len, i * STEP);
+      const t = i >= ymax.length ? total : Math.min(len, i * STEP);
+      return keep ? Math.max(t, cur) : t;
     };
 
     // Draws everything up to `cur`. Drawing (dir > 0) shows the pencil at
