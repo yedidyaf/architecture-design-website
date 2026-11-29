@@ -101,7 +101,7 @@ function smooth(pts: Pt[]): string {
 
 // The route, in coordinates relative to `box`: the slogan arch itself (drawn
 // over the arch's own svg, [data-pencil-arch], viewBox 0 0 340 240), then
-// from its end (334,180, heading right) snaking down in uneven sweeps to each
+// from its end (334,180, heading right) heading down, with a gentle wobble, to each
 // [data-pencil-frame] and running round it in a soft loop that stays open on
 // one side, then on to the signature ([data-pencil-sig]). Returns the main
 // line and the signature strokes, or null when the parts aren't there.
@@ -116,7 +116,6 @@ function buildRoute(
   const R = rng(11);
   const between = (a: number, b: number) => a + R() * (b - a);
   const b0 = box.getBoundingClientRect();
-  const W = box.clientWidth;
   const rel = (x: number, y: number): Pt => ({ x: x - b0.left, y: y - b0.top });
 
   const ar = arch.getBoundingClientRect();
@@ -128,125 +127,39 @@ function buildRoute(
   const archD = `M${X(334)},${Y(60)} L${X(122)},${Y(60)} A${(60 * k).toFixed(1)},${(60 * k).toFixed(1)} 0 0 0 ${X(122)},${Y(180)} L${X(334)},${Y(180)}`;
   if (archOnly) return { arch: archD, main: [], signature: [], scale: k };
   const start = { x: o.x + 334 * k, y: o.y + 180 * k };
-  const pts: Pt[] = [start, { x: start.x + 18, y: start.y + 2 }];
-  let heading = 1; // +1 moving right, -1 moving left
-  let first = true;
+  // Out of the arch's end the line bends straight down.
+  const pts: Pt[] = [
+    start,
+    { x: start.x + 18, y: start.y + 3 },
+    { x: start.x + 32, y: start.y + 20 },
+    { x: start.x + 38, y: start.y + 48 },
+  ];
 
-  // Sweeps from the current point down to `to`, arriving there moving in
-  // direction `arrive`. Turns alternate sides; how many, how wide and how
-  // tall vary, so no two stretches look alike.
-  const sweepTo = (to: Pt, arrive: number) => {
-    let from = pts[pts.length - 1];
-    let gap = to.y - from.y;
-    // Now and then the line just drops, mostly straight down with a gentle
-    // wobble, instead of sweeping from side to side. It drops in a column on
-    // the side it is heading towards; heading away, it turns once first.
-    const column = to.x - arrive * between(70, 160);
-    if (gap > 150 && R() < 0.85) {
-      if (Math.sign(column - from.x) !== heading && gap > 260) {
-        const r = between(34, 54);
-        let tx = heading > 0 ? W * between(0.7, 0.98) : W * between(0.02, 0.3);
-        tx = heading > 0 ? Math.max(tx, from.x + r + 60) : Math.min(tx, from.x - r - 60);
-        tx = Math.min(W + 50, Math.max(-60, tx));
-        pts.push({ x: tx - heading * r * 0.75, y: from.y });
-        pts.push({ x: tx, y: from.y + r });
-        pts.push({ x: tx - heading * r * 0.75, y: from.y + 2 * r });
-        heading = -heading;
-        from = pts[pts.length - 1];
-        gap = to.y - from.y;
-      }
-      if (Math.sign(column - from.x) === heading && Math.abs(column - from.x) > 80) {
-        dropTo(to, arrive, column);
-        return;
-      }
-    }
-    const firstSide = heading;
-    const lastSide = -arrive;
-    // Few turns: the line heads down rather than to and fro.
-    let n = Math.max(1, Math.round(gap / 230));
-    if ((n % 2 === 1) !== (firstSide === lastSide)) n += 1;
-    // No turn so tight it reads as a point: in a short gap, fewer turns.
-    while (n > 2 && gap / n / 2.5 < 34) n -= 2;
-    const weights = Array.from({ length: n }, () => between(0.6, 1.5));
-    const sum = weights.reduce((a, w) => a + w, 0);
-    // Turn radii: shares of the gap, so the last run lands exactly at the
-    // target's height. Each turn takes 2.5 radii of height: the turn itself
-    // (2r) and its run, which slopes down by half a radius. Leaving the arch,
-    // the first turn is a roomy one and the others share what is left.
-    const radii = weights.map((w) => (gap * w) / sum / 2.5);
-    if (first && radii[0] < 36) {
-      const rest = sum - weights[0];
-      radii[0] = n === 1 ? gap / 2.5 : Math.min(36, gap / 5);
-      if (n > 1) for (let k = 1; k < n; k++) radii[k] = ((gap / 2.5 - radii[0]) * weights[k]) / rest;
-    }
-    let y = from.y;
-    let x = from.x;
-    let side = firstSide;
-    radii.forEach((r, k) => {
-      // A turn now and then stays short, like a little hook.
-      const short = R() < 0.35;
-      // Turns stay fairly near the middle: the line swings, it doesn't roam.
-      let tx =
-        side > 0
-          ? short
-            ? W * between(0.5, 0.6)
-            : W * between(0.62, 0.84)
-          : short
-            ? W * between(0.4, 0.5)
-            : W * between(0.16, 0.38);
-      // Room for a full, easy bend after the last run.
-      const room = r * 0.75 + 60;
-      tx = side > 0 ? Math.max(tx, x + room) : Math.min(tx, x - room);
-      // The last turn sits beyond the target, so the line comes back to it
-      // in one easy run instead of doubling back.
-      if (k === n - 1) tx = side > 0 ? Math.max(tx, to.x + 80) : Math.min(tx, to.x - 80);
-      tx = Math.min(W + 50, Math.max(-60, tx));
-      // A long run gets a point midway, measured to where the turn begins
-      // so it never crowds the turn.
-      const entry = tx - side * r * 0.75;
-      const dx = entry - x;
-      const drop = r * 0.5; // the run slopes down towards its turn
-      if (Math.abs(dx) > 120) pts.push({ x: x + dx * between(0.4, 0.6), y: y + drop * 0.5 + between(-4, 4) });
-      y += drop;
-      pts.push({ x: entry, y });
-      pts.push({ x: tx + side * between(0, 6), y: y + r });
-      y += 2 * r;
-      x = tx - side * r * 0.75;
-      pts.push({ x, y });
-      side = -side;
-    });
-    const dx = to.x - x;
-    if (Math.abs(dx) > 140) pts.push({ x: x + dx * between(0.4, 0.6), y: (y + to.y) / 2 + between(-4, 4) });
-    pts.push(to);
-    first = false;
-  };
-
-  // The vertical stretch: bend down into a column at x = `column`, wobble
-  // down it, then curve into `to` moving in direction `arrive`.
-  function dropTo(to: Pt, arrive: number, column: number) {
-    const from = pts[pts.length - 1];
-    let y = from.y;
-    // Bend down without passing the column (it may be close).
-    pts.push({ x: from.x + heading * Math.min(between(30, 50), Math.abs(column - from.x) * 0.5), y: y + between(16, 26) });
-    if (Math.abs(column - from.x) > 80) pts.push({ x: from.x + (column - from.x) * 0.6, y: y + between(30, 44) });
-    y += 60;
-    pts.push({ x: column, y });
+  // Down to `to`: the line heads down, never to and fro. It drifts across
+  // only as far as it must (easing in and out) and wobbles gently, the
+  // wobble fading out towards both ends so each bend is met calmly.
+  const descend = (to: Pt) => {
+    const fr = pts[pts.length - 1];
+    const n = Math.max(1, Math.floor((to.y - fr.y) / 80));
     let side = R() < 0.5 ? 1 : -1;
-    // Each wobble keeps well clear of the bend at the bottom.
-    while (y + 95 < to.y - 44 - 60) {
-      y += between(60, 95);
-      pts.push({ x: column + side * between(10, 38), y });
+    for (let i = 1; i < n; i++) {
+      const t = i / n;
+      const e = t * t * (3 - 2 * t);
+      const taper = Math.sin(Math.PI * t);
+      pts.push({ x: fr.x + (to.x - fr.x) * e + side * between(6, 18) * taper, y: fr.y + (to.y - fr.y) * t });
       side = -side;
     }
-    pts.push({ x: column, y: to.y - 44 });
-    pts.push({ x: to.x - arrive * 34, y: to.y - 3 });
     pts.push(to);
-  }
+  };
 
   // A soft, slightly squared loop round the text (a superellipse), entered
   // at the top and left open on one side.
   const frames = [...box.querySelectorAll<HTMLElement>("[data-pencil-frame]")];
   let clockwise = R() < 0.5;
+  // Which side the line is on: +1 right, -1 left. It leaves the arch on the
+  // right; a clockwise frame lets it out on the left, a counter-clockwise
+  // one on the right.
+  let side = 1;
   for (const el of frames) {
     const r = el.getBoundingClientRect();
     const tl = rel(r.left, r.top);
@@ -267,6 +180,11 @@ function buildRoute(
       a *= grow;
       b *= grow;
     }
+    // A clockwise frame is entered on the left of its top, a counter-
+    // clockwise one on the right. With little room above the frame, enter
+    // on the side the line is already on, so it just goes down instead of
+    // having to cut across to the other side.
+    if (cy - b - pts[pts.length - 1].y < 220) clockwise = side < 0;
     const wob = between(0, Math.PI * 2);
     const at = (deg: number): Pt => {
       const t = (deg * Math.PI) / 180;
@@ -283,9 +201,16 @@ function buildRoute(
     const dir = clockwise ? 1 : -1;
     const from = clockwise ? 255 : 285;
     const span = between(214, 226);
-    sweepTo(at(from), dir);
+    // In from above, round the text, and out with an easy bend down.
+    // The line eases into the frame's top edge almost level, so the turn
+    // from heading down to running along the top is gradual.
+    const e = at(from);
+    descend({ x: e.x - dir * 84, y: e.y - 34 });
+    pts.push({ x: e.x - dir * 44, y: e.y - 8 }, e);
     for (let d = 12; d <= span; d += 12) pts.push(at(from + dir * d));
-    heading = -dir;
+    const end = pts[pts.length - 1];
+    pts.push({ x: end.x - dir * 24, y: end.y + 6 }, { x: end.x - dir * 38, y: end.y + 34 });
+    side = clockwise ? -1 : 1;
     clockwise = R() < 0.7 ? !clockwise : clockwise;
   }
 
@@ -297,11 +222,17 @@ function buildRoute(
   const oy = so.y + (sr.height - SIG_BOX.h * SIG_SCALE) / 2;
   const signature = SIGNATURE.map((s) => s.map((q) => ({ x: ox + q.x * SIG_SCALE, y: oy + q.y * SIG_SCALE })));
   const m0 = signature[0][0];
-  sweepTo({ x: m0.x - 26, y: m0.y - 8 }, 1);
+  descend({ x: m0.x - 26, y: m0.y - 8 });
   // Points too close together make the curve kink; keep them apart. And no
   // point may send the line back the way it came: drop any where it would
   // turn by more than 110 degrees.
-  let main = pts.filter((q, i) => i === 0 || Math.hypot(q.x - pts[i - 1].x, q.y - pts[i - 1].y) > 14);
+  // (Measured from the last point kept, so a run of close points thins out
+  // instead of vanishing whole and leaving a gap the curve has to jump.)
+  let main: Pt[] = [];
+  for (const q of pts) {
+    const last = main[main.length - 1];
+    if (!last || Math.hypot(q.x - last.x, q.y - last.y) > 14) main.push(q);
+  }
   for (let changed = true; changed; ) {
     changed = false;
     for (let i = 1; i < main.length - 1; i++) {
@@ -323,7 +254,7 @@ function buildRoute(
 }
 
 // Homepage: the gray pencil draws the slogan arch and carries on drawing as
-// the visitor scrolls: its line snakes down, loops round each part of the
+// the visitor scrolls: its line heads down, loops round each part of the
 // text and ends in Miri's signature, and scrolling back up rubs it out with
 // the eraser. On phones (screen by screen) the pencil draws only the arch.
 export default function PencilPath() {
