@@ -73,8 +73,8 @@ const STEPS = [
   ["שאלון קצר מהבית", "מי משתמש בחדר, מה מפריע, ומה צריך להיכנס אליו."],
   ["מודדים הכל", "מידות החדר והרהיטים שכבר יש, כדי שהתכנון יתאים בדיוק."],
   ["שולחים תמונות של החדר", "התמונות והמידות הן הבסיס לתכנון."],
+  ["שיחת תכנון וחידוד", "בזום או בפגישה: מדברים על החדר ומדייקים יחד את הצרכים."],
   ["תכנון ועיצוב מדויק לצרכים", "כל חפץ מקבל את המקום שמתאים לו, לפי הדרך שבה משתמשים בו."],
-  ["שיחת תכנון וחידוד", "בזום או בפגישה: עוברים יחד על התכנית ומדייקים אותה."],
   ["מקבלים את התכנית", "תכנית העמדה, רשימת רכישות מדויקת וסדר פעולות לביצוע."],
 ];
 
@@ -117,30 +117,42 @@ export default async function BeitMirkachatPage() {
     .catch(() => null);
 
   return (
-    <main className="flex-1 text-brand-ink" style={PAPER}>
+    <main className="flex-1 text-brand-ink [&_h1]:text-balance [&_h2]:text-balance [&_p]:text-pretty [&_li]:text-pretty" style={PAPER}>
       {/* ── Opening ───────────────────────────────────────────── */}
-      <section className="mx-auto max-w-5xl px-6 pb-16 pt-8">
+      <section className="mx-auto max-w-5xl px-6 pb-24 pt-8">
         <Link href="/" className="mx-auto flex w-fit items-center gap-3" aria-label={about?.name ?? SITE_NAME}>
           {about?.logo ? (
             <span className="relative h-11 w-11 shrink-0">
               <Image src={urlFor(about.logo as never).width(120).height(120).fit("max").url()} alt="" fill className="object-contain" sizes="44px" />
             </span>
           ) : null}
-          <span className="brand-name font-brand-name whitespace-nowrap text-3xl leading-none">{about?.name ?? SITE_NAME}</span>
+          <span className="flex flex-col items-start">
+            <span className="brand-name font-brand-name whitespace-nowrap text-3xl leading-none">{about?.name ?? SITE_NAME}</span>
+            <span className="mt-1 whitespace-nowrap text-sm text-brand-ink/70">אדריכלות ועיצוב פנים</span>
+          </span>
         </Link>
 
-        <div className="mt-12 grid items-center gap-10 md:grid-cols-2 md:gap-14">
+        <div className="mt-16 grid items-center gap-14 md:grid-cols-2 md:gap-14">
           <div className="text-center md:text-right">
-            <p className={`text-lg ${ROSE}`}>תכנית חדשה · אדריכלות ועיצוב פנים</p>
+            <p className={`text-lg ${ROSE}`}>מסלול ייחודי</p>
             <h1 className={`mt-2 ${HAND} text-7xl text-brand sm:text-8xl`}>בית מרקחת</h1>
-            <p className="mt-5 text-2xl font-semibold leading-snug">תכנון ועיצוב נקודתי לחדר אחד בבית, בדגש על סדר וארגון.</p>
-            <p className="mt-4 text-xl leading-relaxed text-brand-ink/85">
-              יש בבית חדר שפשוט לא נשאר מסודר? תוך שבוע הוא יכול להיות חדר מעוצב ומסודר – שנשאר ככה.
+            <p className="mt-8 text-2xl font-semibold leading-snug">
+              תכנון ועיצוב נקודתי לחדר אחד בבית,
+              <br />
+              בדגש על סדר וארגון.
             </p>
-            <div className="mt-8 md:flex md:justify-start">
+            <p className="mt-6 text-xl leading-relaxed text-brand-ink/85">
+              יש בבית חדר שפשוט לא נשאר מסודר?
+              <br />
+              תוך שבוע הוא יכול להיות חדר מעוצב ומסודר – שנשאר ככה.
+            </p>
+            <div className="mt-10 md:flex md:justify-start">
               <CallButton />
             </div>
-            <p className={`mt-4 text-base font-semibold ${ROSE}`}>מחיר מיוחד ל־5 החדרים הראשונים שמצטרפים</p>
+            <p className={`mt-6 text-base font-semibold ${ROSE}`}>
+              <span className="whitespace-nowrap">מחיר מיוחד ל־5 החדרים</span>{" "}
+              <span className="whitespace-nowrap">הראשונים שמצטרפים</span>
+            </p>
           </div>
           <Sketch name="neat" alt="ציור קווי: חדר מסודר, לכל דבר תא משלו, וילד מחזיר מכונית למקומה" w={900} h={564} className="mx-auto w-full max-w-[460px]" />
         </div>
@@ -155,7 +167,10 @@ export default async function BeitMirkachatPage() {
               מסדרים, ואחרי יומיים הכל חוזר. הארון מלא, הדברים נערמים, ו״תסדר את החדר!״ כבר לא עוזר.
             </p>
             <Sketch name="mess" alt="ציור קווי: חדר מבולגן, צעצועים וספרים על הרצפה" w={900} h={481} className="mx-auto my-8 w-full max-w-[420px] md:mr-0" />
-            <p className={`${HAND} text-5xl text-brand`}>הילדים לא אשמים. וגם אתם לא.</p>
+            <p className={`${HAND} text-5xl text-brand`}>
+              <span className="whitespace-nowrap">הילדים לא אשמים.</span>{" "}
+              <span className="whitespace-nowrap">וגם אתם לא.</span>
+            </p>
             <p className="mt-4 text-xl leading-relaxed">
               כשלדברים אין מקום שמתאים להם, הבלגן תמיד חוזר. סדר שנשאר הוא לא עניין של כוח רצון – הוא עניין של תכנון.
             </p>
@@ -171,7 +186,11 @@ export default async function BeitMirkachatPage() {
         <p className={`mt-8 ${HAND} text-5xl text-brand sm:text-6xl`}>ורהיט מרשים לא עוזר</p>
         <p className="mt-2 text-xl">אם הוא לא מכיל את מה שאמור להיות בו.</p>
         <Underline className="mt-10" />
-        <h2 className="mt-8 text-3xl font-bold">בית מרקחת: עיצוב משולב בפרקטיקה מלאה</h2>
+        <h2 className="mt-8 text-3xl font-bold">
+          בית מרקחת:
+          <br />
+          עיצוב משולב בפרקטיקה מלאה
+        </h2>
         <p className="mx-auto mt-4 max-w-2xl text-xl leading-relaxed">
           תכנון ועיצוב של אדריכלית, עם ידע וניסיון מעולם הסדר והארגון: מחשבה על כל פרט, על הדרך שבה משתמשים בכל חפץ,
           ועל המקום שמתאים לו.
@@ -224,7 +243,10 @@ export default async function BeitMirkachatPage() {
               </li>
             ))}
             <li className="rounded-2xl bg-brand p-6 text-center text-white sm:col-span-2">
-              <p className={`${HAND} text-5xl`}>ותוך שבוע: חדר מעוצב ומחודש</p>
+              <p className={`${HAND} text-5xl`}>
+                <span className="whitespace-nowrap">ותוך שבוע:</span>{" "}
+                <span className="whitespace-nowrap">חדר מעוצב ומחודש</span>
+              </p>
               <p className="mt-2 text-lg text-white/90">מתוכנן לפי הצרכים, במינימום זמן ומאמץ. ובזכות התכנון – הסדר נשמר לאורך זמן.</p>
             </li>
           </ol>
@@ -260,7 +282,10 @@ export default async function BeitMirkachatPage() {
       <section className="mx-auto grid max-w-5xl items-center gap-12 px-6 py-20 md:grid-cols-[1fr_320px] md:gap-16">
         <div className="text-center md:text-right">
           <p className={`text-lg ${ROSE}`}>מהעבודות של מירי</p>
-          <h2 className={`${HAND} text-6xl text-brand`}>ארון כניסה שהוא גם מחיצה</h2>
+          <h2 className={`${HAND} text-6xl text-brand`}>
+            <span className="whitespace-nowrap">ארון כניסה</span>{" "}
+            <span className="whitespace-nowrap">שהוא גם מחיצה</span>
+          </h2>
           <p className="mt-6 text-xl leading-relaxed">
             ארון כניסה משולב בויטרינה וספרייה בסלון. הוא מפריד בעדינות בין דלת הכניסה לשאר הבית, ובתוכו מקום ייעודי
             למעילים וחליפות, ומדפים ומגירות לתיקים, לנעליים ולכל מה שהלקוחות ביקשו – וגם למה שהם לא חשבו מראש שצריך.
@@ -272,14 +297,20 @@ export default async function BeitMirkachatPage() {
       {/* ── Worth it + offer ──────────────────────────────────── */}
       <section className="bg-white/55">
         <div className="mx-auto max-w-3xl px-6 py-20 text-center">
-          <p className={`${HAND} text-5xl text-brand sm:text-6xl`}>מטר בבית במרכז הארץ עולה עשרות אלפי שקלים</p>
+          <p className={`${HAND} text-5xl text-brand sm:text-6xl`}>
+            <span className="whitespace-nowrap">מטר בבית במרכז הארץ</span>{" "}
+            <span className="whitespace-nowrap">עולה עשרות אלפי שקלים</span>
+          </p>
           <p className="mt-6 text-xl leading-relaxed">
             חדר שלם שווה מאות אלפים. אז למה שדווקא הוא יהיה החדר שהכי פחות נעים להיכנס אליו? ומה לא שווה, כדי להרגיש טוב
             בבית שלכם.
           </p>
           <div className="mx-auto mt-12 max-w-xl rounded-3xl border-2 border-dashed border-[#b5707a]/60 bg-[#faf6f1] px-6 py-8">
             <p className={`${HAND} text-5xl text-brand`}>מחיר מיוחד</p>
-            <p className="mt-2 text-xl font-semibold">ל־5 החדרים הראשונים שמצטרפים לבית מרקחת</p>
+            <p className="mt-2 text-xl font-semibold">
+              <span className="whitespace-nowrap">ל־5 החדרים הראשונים</span>{" "}
+              <span className="whitespace-nowrap">שמצטרפים לבית מרקחת</span>
+            </p>
             <div className="mt-7">
               <CallButton />
             </div>
@@ -318,7 +349,10 @@ export default async function BeitMirkachatPage() {
         <div className="mx-auto flex max-w-3xl flex-col items-center px-6 py-20 text-center">
           <Sketch name="house" alt="ציור קווי: בית קטן עם לב" w={398} h={433} className="w-full max-w-[220px]" />
           <h2 className={`mt-6 ${HAND} text-6xl text-brand sm:text-7xl`}>רוצים בית מרקחת?</h2>
-          <p className={`mt-2 text-lg font-semibold ${ROSE}`}>מחיר מיוחד ל־5 החדרים הראשונים שמצטרפים</p>
+          <p className={`mt-2 text-lg font-semibold ${ROSE}`}>
+            <span className="whitespace-nowrap">מחיר מיוחד ל־5 החדרים</span>{" "}
+            <span className="whitespace-nowrap">הראשונים שמצטרפים</span>
+          </p>
           <div className="mt-8">
             <CallButton />
           </div>
