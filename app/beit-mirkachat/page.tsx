@@ -38,7 +38,7 @@ const ROSE = "text-[#b5707a]";
 const HAND = "font-brand-name font-bold leading-[0.95]";
 const IMG = "/beit-mirkachat/img";
 
-function CallButton({ children = "להצטרפות ולפרטים – התקשרו למירי" }: { children?: React.ReactNode }) {
+function CallButton({ children = "להצטרפות ולפרטים" }: { children?: React.ReactNode }) {
   return (
     <div className="flex flex-col items-center">
       <a
@@ -160,7 +160,7 @@ export default async function BeitMirkachatPage() {
               כשלדברים אין מקום שמתאים להם, הבלגן תמיד חוזר. סדר שנשאר הוא לא עניין של כוח רצון – הוא עניין של תכנון.
             </p>
           </div>
-          <FilmCard src="/beit-mirkachat/story.mp4" poster="/beit-mirkachat/story-poster.jpg" label="סרטון מצויר: הילדים לא אשמים" caption="הילדים לא אשמים · סרטון קצר" />
+          <FilmCard src="/beit-mirkachat/story.mp4" poster="/beit-mirkachat/story-poster.jpg" label="סרטון מצויר: הילדים לא אשמים" />
         </div>
       </section>
 
@@ -223,7 +223,7 @@ export default async function BeitMirkachatPage() {
               <p className="mt-2 text-lg text-white/90">מתוכנן לפי הצרכים, במינימום זמן ומאמץ. ובזכות התכנון – הסדר נשמר לאורך זמן.</p>
             </li>
           </ol>
-          <FilmCard src="/beit-mirkachat/road.mp4" poster="/beit-mirkachat/road-poster.jpg" label="סרטון מצויר: הדרך לבית מרקחת" caption="הדרך לבית מרקחת · סרטון קצר" />
+          <FilmCard src="/beit-mirkachat/road.mp4" poster="/beit-mirkachat/road-poster.jpg" label="סרטון מצויר: הדרך לבית מרקחת" />
         </div>
       </section>
 
@@ -233,7 +233,7 @@ export default async function BeitMirkachatPage() {
           <h2 className={`text-center ${HAND} text-6xl text-brand`}>מה מקבלים בסוף?</h2>
           <p className="mx-auto mt-4 max-w-xl text-center text-xl">ככה נראה תיק תכנון אמיתי של חדר אחד (שם הלקוחות טושטש).</p>
           <div className="mt-12 grid items-center gap-12 md:grid-cols-[320px_1fr] md:gap-16">
-            <FilmCard src="/beit-mirkachat/plan.mp4" poster="/beit-mirkachat/plan-poster.jpg" label="סרטון: דפדוף בתיק תכנון אמיתי של חדר" caption="תיק התכנון · סרטון קצר" />
+            <FilmCard src="/beit-mirkachat/plan.mp4" poster="/beit-mirkachat/plan-poster.jpg" label="סרטון: דפדוף בתיק תכנון אמיתי של חדר" />
             <ul className="space-y-5">
               {DELIVERABLES.map(([t, d]) => (
                 <li key={t} className="flex gap-4">
@@ -261,7 +261,7 @@ export default async function BeitMirkachatPage() {
             למעילים וחליפות, ומדפים ומגירות לתיקים, לנעליים ולכל מה שהלקוחות ביקשו – וגם למה שהם לא חשבו מראש שצריך.
           </p>
         </div>
-        <FilmCard src="/beit-mirkachat/cabinet.mp4" poster="/beit-mirkachat/cabinet-poster.jpg" label="סרטון: ארון כניסה משולב בויטרינה וספרייה בסלון" caption="ארון כניסה · סרטון קצר" />
+        <FilmCard src="/beit-mirkachat/cabinet.mp4" poster="/beit-mirkachat/cabinet-poster.jpg" label="סרטון: ארון כניסה משולב בויטרינה וספרייה בסלון" />
       </section>
 
       {/* ── Worth it + offer ──────────────────────────────────── */}
@@ -276,7 +276,7 @@ export default async function BeitMirkachatPage() {
             <p className={`${HAND} text-5xl text-brand`}>מחיר מיוחד</p>
             <p className="mt-2 text-xl font-semibold">ל־5 החדרים הראשונים שמצטרפים לבית מרקחת</p>
             <div className="mt-7">
-              <CallButton>להצטרפות – התקשרו למירי</CallButton>
+              <CallButton />
             </div>
           </div>
         </div>
@@ -313,10 +313,9 @@ export default async function BeitMirkachatPage() {
         <div className="mx-auto flex max-w-3xl flex-col items-center px-6 py-20 text-center">
           <Sketch name="house" alt="ציור קווי: בית קטן עם לב" w={398} h={433} className="w-full max-w-[220px]" />
           <h2 className={`mt-6 ${HAND} text-6xl text-brand sm:text-7xl`}>רוצים בית מרקחת?</h2>
-          <p className="mt-5 max-w-xl text-xl leading-relaxed">לפרטים ולהצטרפות, התקשרו למירי.</p>
           <p className={`mt-2 text-lg font-semibold ${ROSE}`}>מחיר מיוחד ל־5 החדרים הראשונים שמצטרפים</p>
           <div className="mt-8">
-            <CallButton>התקשרו למירי</CallButton>
+            <CallButton />
           </div>
         </div>
       </section>
