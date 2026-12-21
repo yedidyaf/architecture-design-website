@@ -176,18 +176,23 @@ export default async function BeitMirkachatPage() {
           תכנון ועיצוב של אדריכלית, עם ידע וניסיון מעולם הסדר והארגון: מחשבה על כל פרט, על הדרך שבה משתמשים בכל חפץ,
           ועל המקום שמתאים לו.
         </p>
-        <div className="mx-auto mt-10 grid max-w-3xl gap-4 text-right sm:grid-cols-3">
+        <div className="mx-auto mt-10 flex max-w-3xl flex-col items-center gap-3 sm:flex-row sm:justify-center sm:gap-5">
           {[
-            ["מעצבת רגילה", "חדר יפה, שהבלגן ממשיך לגלוש ממנו."],
-            ["מסדרת בתים", "מסדרת את מה שיש, ברהיטים שלא נועדו לזה."],
-            ["בית מרקחת", "מתכננים ומעצבים מראש, כך שהסדר בנוי לתוך הרהיט."],
+            ["עיצוב", "חדר שנעים להיכנס אליו"],
+            ["סדר וארגון", "כל חפץ במקום שמתאים לו"],
           ].map(([t, d], i) => (
-            <div key={t} className={`rounded-2xl p-5 ${i === 2 ? "border-2 border-[#b5707a] bg-white/80" : "border border-[#b5707a]/20 bg-white/40 text-brand-ink/70"}`}>
-              <p className={`text-lg font-bold ${i === 2 ? "text-brand" : ""}`}>{t}</p>
-              <p className="mt-1 text-base leading-relaxed">{d}</p>
+            <div key={t} className="contents">
+              {i === 1 ? <span className={`${HAND} text-5xl text-[#b5707a]`} aria-hidden="true">+</span> : null}
+              <div className="w-full max-w-[240px] rounded-2xl border border-[#b5707a]/25 bg-white/60 px-5 py-4">
+                <p className="text-lg font-bold text-brand">{t}</p>
+                <p className="mt-1 text-base text-brand-ink/80">{d}</p>
+              </div>
             </div>
           ))}
         </div>
+        <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-brand-ink/85">
+          יחד, בתכנון אחד – ככה החדר נשאר יפה, כי הוא נשאר מסודר.
+        </p>
       </section>
 
       {/* ── The name ──────────────────────────────────────────── */}
