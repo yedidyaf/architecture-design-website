@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { client } from "@/sanity/lib/client";
 import { urlFor } from "@/sanity/lib/image";
-import { EMAIL_DISPLAY, PHONE_SECONDARY_DISPLAY, PHONE_SECONDARY_URL, WHATSAPP_URL } from "@/lib/contact";
+import { EMAIL_DISPLAY, PHONE_PRIMARY_DISPLAY, PHONE_PRIMARY_URL, WHATSAPP_URL } from "@/lib/contact";
 import { SITE_NAME } from "@/lib/site";
 import SketchDraw from "@/components/beit/SketchDraw";
 import StoryVideo from "@/components/beit/StoryVideo";
@@ -13,7 +13,7 @@ export const revalidate = 3600;
 
 const TITLE = "בית מרקחת";
 const DESCRIPTION =
-  "הילדים לא אשמים. כשלכל דבר יש מקום, הבית הופך לבית מרקחת. תכנית ייעוץ ממוקדת של מירי פרידלנד, אדריכלית ומעצבת פנים: תכנון אחסון מדויק, בלי שיפוץ ובלי עיצוב יקר.";
+  "תכנית בית מרקחת של מירי פרידלנד, אדריכלית ומעצבת פנים: תכנון ועיצוב נקודתי לחדר בבית, בדגש על סדר וארגון. תכנית העמדה, רשימת רכישות מדויקת וסדר פעולות – ותוך שבוע חדר מעוצב ומסודר.";
 
 export const metadata: Metadata = {
   title: `${TITLE} – ${SITE_NAME}`,
@@ -61,21 +61,17 @@ function MailButton({ children, className = "" }: { children: React.ReactNode; c
   );
 }
 
-function OtherWays({ withPhone = false }: { withPhone?: boolean }) {
+function OtherWays() {
   return (
     <p className="mt-4 text-base text-brand-ink/75">
       או{" "}
       <a href={WHATSAPP_LINK} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand underline decoration-brand/30 underline-offset-4">
         בוואטסאפ
       </a>
-      {withPhone ? (
-        <>
-          {" "}·{" "}
-          <a href={PHONE_SECONDARY_URL} className="font-semibold text-brand underline decoration-brand/30 underline-offset-4">
-            בטלפון {PHONE_SECONDARY_DISPLAY}
-          </a>
-        </>
-      ) : null}
+      {" "}·{" "}
+      <a href={PHONE_PRIMARY_URL} className="font-semibold text-brand underline decoration-brand/30 underline-offset-4" dir="ltr">
+        {PHONE_PRIMARY_DISPLAY}
+      </a>
     </p>
   );
 }
@@ -110,10 +106,20 @@ const PAINS = [
 ];
 
 const STEPS = [
-  { title: "שיחת היכרות", text: "רבע שעה בטלפון, בלי תשלום ובלי התחייבות. מה מפריע, מי גר בחדר, ומה התקציב." },
-  { title: "שאלון, תמונות ומידות", text: "ממלאים מהבית, בקצב שלכם. כמה משחקים, כמה ספרים, כמה בגדים – כדי לתכנן לפי מה שיש באמת." },
-  { title: "פגישת תכנון", text: "רואים את החדר החדש בתלת מימד עוד בפגישה, ויוצאים עם תכנית מדויקת ורשימת קניות. בלי לנחש." },
-  { title: "יום בית מרקחת", text: "מגיעה אליכם: מיון, סידור, תוויות, והסבר קצר לילדים איך שומרים על הסדר." },
+  { title: "שאלון קצר מהבית", text: "ממלאים בקצב שלכם: מי משתמש בחדר, מה מפריע, ומה צריך להיכנס אליו." },
+  { title: "מודדים הכל", text: "מידות החדר והרהיטים שכבר יש, כדי שהתכנון יתאים בדיוק." },
+  { title: "שולחים תמונות של החדר", text: "התמונות והמידות הן הבסיס לתכנון." },
+  { title: "תכנון ועיצוב מדויק לצרכים", text: "כל חפץ מקבל את המקום שמתאים לו, לפי הדרך שבה משתמשים בו באמת." },
+  { title: "שיחת תכנון וחידוד", text: "בזום או בפגישה: עוברים יחד על התכנית ומדייקים אותה." },
+  { title: "תכנית העמדה, רשימת רכישות וסדר פעולות", text: "יודעים בדיוק מה קונים, איפה כל רהיט עומד, מה הוא מכיל ואיך – ובאיזה סדר עושים את השינוי." },
+];
+
+const DELIVERABLES = [
+  ["הדמיה של החדר", "רואים איך החדר ייראה, עוד לפני שקונים משהו."],
+  ["תכנית העמדה מדויקת", "איפה כל רהיט עומד, עם המידות."],
+  ["כל רהיט – ומה הוא מכיל", "חזיתות פנימיות: מה נכנס לכל מדף ומגירה, ובאיזה גובה."],
+  ["רשימת רכישות מדויקת", "רק מה שצריך. מה שכבר יש בבית לא נכנס אליה."],
+  ["סדר פעולות לביצוע", "שלב אחרי שלב, כדי שהשינוי יקרה בלי להתברבר."],
 ];
 
 const STARS = [
@@ -137,8 +143,12 @@ const FAQ = [
     a: "דווקא בגלל זה. התוויות הן ציורים ולא מילים, כך שגם ילד שעוד לא קורא יודע איפה כל דבר גר.",
   },
   {
+    q: "את מגיעה לסדר את החדר?",
+    a: "לא. אני לא מסדרת בתים – אני מתכננת ומעצבת את החדר כך שהסדר בנוי לתוכו. מקבלים תכנית העמדה, רשימת רכישות וסדר פעולות, והשינוי עצמו לוקח בערך שבוע.",
+  },
+  {
     q: "כמה זה עולה?",
-    a: "חבילה במחיר קבוע, ולא לפי שעות. אחרי שיחת ההיכרות תקבלו הצעת מחיר כתובה, לפני שמתחילים משהו. רהיטים וקופסאות קונים ישירות, ורק מה שצריך.",
+    a: "המחיר נקבע לפי החדר ומה שצריך בו, ונאמר לפני שמתחילים. רהיטים וקופסאות קונים ישירות, ורק מה שצריך. כרגע יש מחיר מיוחד ל־5 הראשונים שסוגרים איתי.",
   },
 ];
 
@@ -184,11 +194,12 @@ export default async function BeitMirkachatPage() {
             <br />
             הבית הופך <span className={`${HAND} text-5xl text-brand sm:text-6xl`}>לבית מרקחת</span>
           </p>
+          <p className="reveal mt-5 text-lg text-brand-ink/80 sm:text-xl">תכנון ועיצוב נקודתי לחדר בבית, בדגש על סדר וארגון</p>
           <div className="reveal mt-9 flex flex-col items-center">
-            <MailButton>לשיחת היכרות ללא תשלום</MailButton>
+            <MailButton>לשיחת היכרות</MailButton>
             <OtherWays />
           </div>
-          <p className="reveal mt-6 text-base text-brand-ink/70">בלי שיפוץ גדול. בלי עיצוב יקר. בית שהסדר בו נשאר.</p>
+          <p className="reveal mt-6 text-base text-brand-ink/70">בלי שיפוץ. תוך שבוע – חדר מעוצב ומסודר, במינימום זמן ומאמץ.</p>
         </div>
 
         <a href="#story" className="group flex flex-col items-center gap-1 text-sm text-brand-ink/60">
@@ -236,8 +247,41 @@ export default async function BeitMirkachatPage() {
         </div>
       </section>
 
-      {/* ── The name ──────────────────────────────────────────── */}
+      {/* ── Design + order ────────────────────────────────────── */}
       <section className="bg-white/55">
+        <div className="mx-auto max-w-4xl px-6 py-20 text-center">
+          <div data-reveal-children="" className="grid gap-6 sm:grid-cols-2">
+            <div className="rounded-3xl border border-[#b5707a]/25 bg-[#faf6f1] p-7">
+              <p className={`${HAND} text-4xl text-brand`}>בית יפה לא שווה הרבה</p>
+              <p className="mt-2 text-lg leading-relaxed">אם לא רואים אותו מרוב בלגן.</p>
+            </div>
+            <div className="rounded-3xl border border-[#b5707a]/25 bg-[#faf6f1] p-7">
+              <p className={`${HAND} text-4xl text-brand`}>ורהיט מרשים לא עוזר</p>
+              <p className="mt-2 text-lg leading-relaxed">אם הוא לא מכיל את מה שאמור להיות בו.</p>
+            </div>
+          </div>
+          <h2 className={`reveal mt-14 ${HAND} text-6xl text-brand sm:text-7xl`}>עיצוב משולב בפרקטיקה מלאה</h2>
+          <p className="reveal mx-auto mt-6 max-w-2xl text-xl leading-relaxed">
+            בית מרקחת הוא תכנון ועיצוב, עם ידע וניסיון מעולם הסדר והארגון: מחשבה על כל פרט, על הדרך שבה משתמשים בכל
+            חפץ, ועל המקום שמתאים לו.
+          </p>
+          <div data-reveal-children="" className="mx-auto mt-10 grid max-w-3xl gap-4 text-right sm:grid-cols-3">
+            {[
+              ["מעצבת רגילה", "חדר יפה – שהבלגן ממשיך לגלוש ממנו."],
+              ["מסדרת בתים", "מסדרת את מה שיש – ברהיטים שלא נועדו לזה."],
+              ["בית מרקחת", "מתכננים ומעצבים מראש, כך שהסדר בנוי לתוך הרהיט."],
+            ].map(([t, d], i) => (
+              <div key={t} className={`rounded-2xl p-5 ${i === 2 ? "border-2 border-[#b5707a] bg-white/80" : "border border-[#b5707a]/20 bg-white/40 text-brand-ink/75"}`}>
+                <p className={`text-lg font-bold ${i === 2 ? "text-brand" : ""}`}>{t}</p>
+                <p className="mt-1 text-base leading-relaxed">{d}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── The name ──────────────────────────────────────────── */}
+      <section>
         <div className="mx-auto grid max-w-5xl items-center gap-10 px-6 py-20 md:grid-cols-2 md:gap-16">
           <SketchDraw
             name="pharmacy"
@@ -311,11 +355,62 @@ export default async function BeitMirkachatPage() {
               </li>
             ))}
           </ol>
-          <p className="reveal mt-12 rounded-3xl border border-[#b5707a]/25 bg-[#faf6f1] p-6 text-lg leading-relaxed">
-            <span className="font-bold text-brand">אדריכלית, לא רק מארגנת: </span>
-            התכנון נעשה לפי מידות מדויקות, ואת החדר החדש רואים בתלת מימד עוד לפני שקונים בורג אחד.
-          </p>
+          <p className={`reveal mt-12 text-center ${HAND} text-5xl text-brand`}>ותוך שבוע: חדר מעוצב ומחודש.</p>
+          <p className="reveal mt-3 text-center text-lg leading-relaxed">מתוכנן לפי הצרכים, במינימום זמן ומאמץ. נקי, יפה ומסודר בכל יום – כי בתכנון חכם, הכל נשמר לאורך זמן.</p>
+          <div className="reveal mt-10">
+            <StoryVideo src="/beit-mirkachat/road.mp4" poster="/beit-mirkachat/road-poster.jpg" label="סרטון מצויר: הדרך לבית מרקחת, מהשאלון ועד חדר מעוצב ומסודר." />
+          </div>
         </div>
+      </section>
+
+      {/* ── What you get ──────────────────────────────────────── */}
+      <section className="mx-auto max-w-5xl px-6 py-20">
+        <h2 className={`reveal text-center ${HAND} text-6xl text-brand sm:text-7xl`}>מה מקבלים בסוף?</h2>
+        <p className="reveal mx-auto mt-4 max-w-2xl text-center text-xl leading-relaxed">תיק תכנון אמיתי של חדר אחד (שם הלקוחות טושטש).</p>
+        <div className="mt-12 grid items-center gap-10 md:grid-cols-2 md:gap-14">
+          <div className="reveal">
+            <StoryVideo src="/beit-mirkachat/plan.mp4" poster="/beit-mirkachat/plan-poster.jpg" label="סרטון: דפדוף בתיק תכנון אמיתי – הדמיה, תכנית העמדה, חזיתות הרהיטים, רשימת רכישות וסדר פעולות." />
+          </div>
+          <ul data-reveal-children="" className="space-y-5 text-right">
+            {DELIVERABLES.map(([t, d]) => (
+              <li key={t} className="flex gap-4">
+                <svg viewBox="0 0 24 24" className="mt-1 h-6 w-6 shrink-0" fill="none" stroke="#b5707a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M4 12.5 9.5 18 20 6.5" />
+                </svg>
+                <div>
+                  <p className="text-xl font-bold">{t}</p>
+                  <p className="mt-1 text-lg leading-relaxed text-brand-ink/85">{d}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* ── From Miri's work ──────────────────────────────────── */}
+      <section className="bg-white/55">
+        <div className="mx-auto grid max-w-5xl items-center gap-10 px-6 py-20 md:grid-cols-2 md:gap-14">
+          <div className="text-center md:text-right">
+            <p className={`reveal text-lg tracking-wide ${ROSE}`}>מהעבודות שלי</p>
+            <h2 className={`reveal ${HAND} text-6xl text-brand`}>ארון כניסה שהוא גם מחיצה</h2>
+            <p className="reveal mt-5 text-xl leading-relaxed">
+              ארון כניסה משולב בויטרינה וספרייה בסלון. הוא מפריד בעדינות בין דלת הכניסה לשאר הבית, ובתוכו מקום ייעודי
+              למעילים וחליפות, ומדפים ומגירות לתיקים, לנעליים ולכל מה שהלקוחות ביקשו – וגם למה שהם לא חשבו מראש שצריך.
+            </p>
+          </div>
+          <div className="reveal">
+            <StoryVideo src="/beit-mirkachat/cabinet.mp4" poster="/beit-mirkachat/cabinet-poster.jpg" label="סרטון: ארון כניסה משולב בויטרינה וספרייה בסלון, מתכנון של מירי פרידלנד." />
+          </div>
+        </div>
+      </section>
+
+      {/* ── Worth it ──────────────────────────────────────────── */}
+      <section className="mx-auto max-w-3xl px-6 py-20 text-center">
+        <p className={`reveal ${HAND} text-5xl text-brand sm:text-6xl`}>מטר בבית במרכז הארץ עולה עשרות אלפי שקלים.</p>
+        <p className="reveal mt-6 text-xl leading-relaxed">
+          חדר שלם שווה מאות אלפים. אז למה שדווקא הוא יהיה החדר שהכי פחות נעים להיכנס אליו? ומה לא שווה, כדי להרגיש טוב
+          בבית שלכם.
+        </p>
       </section>
 
       {/* ── Kids track ────────────────────────────────────────── */}
@@ -352,10 +447,10 @@ export default async function BeitMirkachatPage() {
           <h2 className={`reveal text-center ${HAND} text-6xl text-brand`}>בלי הפתעות</h2>
           <ul data-reveal-children="" className="mt-10 grid gap-5 sm:grid-cols-2">
             {[
-              ["שיחת היכרות בחינם", "רבע שעה, בלי התחייבות. רק אחריה מחליטים."],
-              ["מחיר קבוע וכתוב", "חבילה, לא לפי שעות. הצעת מחיר כתובה לפני שמתחילים."],
-              ["קונים רק מה שצריך", "רשימת קניות מדויקת. מה שכבר יש בבית לא נכנס אליה."],
-              ["בלי שיפוץ", "בלי פועלים ובלי אבק. מתכננים, מוסיפים אחסון ומסדרים."],
+              ["רואים לפני שקונים", "הדמיה ותכנית העמדה מדויקת, עוד לפני ההוצאה הראשונה."],
+              ["קונים רק מה שצריך", "רשימת רכישות מדויקת. מה שכבר יש בבית לא נכנס אליה."],
+              ["בלי שיפוץ", "בלי פועלים ובלי אבק. תכנון נכון, הרהיטים הנכונים, וסדר."],
+              ["תוך שבוע", "סדר פעולות ברור, כך שהשינוי לוקח מינימום זמן ומאמץ."],
             ].map(([t, d]) => (
               <li key={t} className="rounded-3xl border border-[#b5707a]/25 bg-[#faf6f1] p-6">
                 <p className="text-xl font-bold text-brand">{t}</p>
@@ -364,10 +459,8 @@ export default async function BeitMirkachatPage() {
             ))}
           </ul>
           <div className="reveal mx-auto mt-10 max-w-2xl rounded-3xl border-2 border-dashed border-[#b5707a]/50 p-6 text-center">
-            <p className={`${HAND} text-4xl text-brand`}>הצעת השקה</p>
-            <p className="mt-2 text-lg leading-relaxed">
-              שלוש המשפחות הראשונות מקבלות הנחה, בתמורה לתמונות ״לפני ואחרי״ (בלי פנים ובלי פרטים מזהים) ולהמלצה.
-            </p>
+            <p className={`${HAND} text-4xl text-brand`}>מחיר מיוחד</p>
+            <p className="mt-2 text-lg leading-relaxed">ל־5 הראשונים שסוגרים איתי. צרו קשר בהקדם.</p>
           </div>
         </div>
       </section>
@@ -407,12 +500,16 @@ export default async function BeitMirkachatPage() {
           </div>
           <h2 className={`reveal mt-6 ${HAND} text-6xl text-brand sm:text-7xl`}>רוצים בית מרקחת?</h2>
           <p className="reveal mt-5 max-w-xl text-xl leading-relaxed">
-            כתבו לי כמה מילים על החדר שהכי מפריע לכם, ואחזור אליכם לשיחת היכרות קצרה. בלי תשלום ובלי התחייבות.
+            לעיצוב חדר מאורגן משלכם – כתבו לי כמה מילים על החדר שהכי מפריע לכם, ואחזור אליכם לשיחת היכרות קצרה.
           </p>
+          <p className={`reveal mt-3 text-lg font-semibold ${ROSE}`}>מחיר מיוחד ל־5 הראשונים שסוגרים איתי</p>
           <div className="reveal mt-9 flex flex-col items-center">
             <MailButton>כתבו לי</MailButton>
             <p className="mt-3 text-sm text-brand-ink/60">ייפתח מייל מוכן – רק להוסיף שם וטלפון.</p>
-            <OtherWays withPhone />
+            <OtherWays />
+            <a href={PHONE_PRIMARY_URL} className={`mt-5 ${HAND} text-5xl text-brand`} dir="ltr">
+              {PHONE_PRIMARY_DISPLAY}
+            </a>
           </div>
         </div>
       </section>

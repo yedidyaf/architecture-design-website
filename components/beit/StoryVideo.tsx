@@ -9,11 +9,19 @@ function subscribeReduce(cb: () => void) {
   return () => mq.removeEventListener("change", cb);
 }
 
-// The program's sketch film: plays silently on a loop once it is near the
+// A vertical program film: plays silently on a loop once it is near the
 // screen (the source is only set then, so phones don't download it up front),
 // with a button to turn the music on. Reduced motion: it stays on its poster
 // with the native controls.
-export default function StoryVideo() {
+export default function StoryVideo({
+  src = "/beit-mirkachat/story.mp4",
+  poster = "/beit-mirkachat/story-poster.jpg",
+  label = "סרטון מצויר: הילדים לא אשמים. כשלכל דבר יש מקום, הבית הופך לבית מרקחת.",
+}: {
+  src?: string;
+  poster?: string;
+  label?: string;
+}) {
   const ref = useRef<HTMLVideoElement>(null);
   const [near, setNear] = useState(false);
   const [muted, setMuted] = useState(true);
@@ -58,15 +66,15 @@ export default function StoryVideo() {
       <video
         ref={ref}
         className="block aspect-[9/16] w-full"
-        poster="/beit-mirkachat/story-poster.jpg"
-        src={near ? "/beit-mirkachat/story.mp4" : undefined}
+        poster={poster}
+        src={near ? src : undefined}
         autoPlay={!reduce}
         muted
         loop
         playsInline
         controls={reduce}
         preload="none"
-        aria-label="סרטון מצויר: הילדים לא אשמים. כשלכל דבר יש מקום, הבית הופך לבית מרקחת."
+        aria-label={label}
       />
       {!reduce ? (
         <button

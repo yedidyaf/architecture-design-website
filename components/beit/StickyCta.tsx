@@ -41,7 +41,7 @@ export default function StickyCta({ mailHref }: { mailHref: string }) {
         href={mailHref}
         className="flex items-center justify-center gap-2 rounded-full bg-brand px-6 py-3.5 text-base font-bold text-white shadow-[0_10px_30px_-8px_rgba(159,43,53,.6)]"
       >
-        לשיחת היכרות ללא תשלום
+        לשיחת היכרות
       </a>
     </div>
   );
