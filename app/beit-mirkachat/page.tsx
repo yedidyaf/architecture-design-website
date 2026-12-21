@@ -181,15 +181,15 @@ export default async function BeitMirkachatPage() {
 
       {/* ── Design + order ────────────────────────────────────── */}
       <section className="mx-auto max-w-4xl px-6 py-20 text-center">
-        <p className={`${HAND} text-5xl text-brand sm:text-6xl`}>בית יפה לא שווה הרבה</p>
+        <p className={`${HAND} text-5xl text-brand sm:text-6xl`}>מה שווה בית יפה?</p>
         <p className="mt-2 text-xl">אם לא רואים אותו מרוב בלגן.</p>
-        <p className={`mt-8 ${HAND} text-5xl text-brand sm:text-6xl`}>ורהיט מרשים לא עוזר</p>
+        <p className={`mt-8 ${HAND} text-5xl text-brand sm:text-6xl`}>ומה שווה רהיט מרשים?</p>
         <p className="mt-2 text-xl">אם הוא לא מכיל את מה שאמור להיות בו.</p>
         <Underline className="mt-10" />
-        <h2 className="mt-8 text-3xl font-bold">
+        <h2 className="mt-8 text-[22px] font-bold leading-snug sm:text-3xl">
           בית מרקחת:
           <br />
-          עיצוב משולב בפרקטיקה מלאה
+          <span className="whitespace-nowrap">עיצוב משולב בפרקטיקה מלאה</span>
         </h2>
         <p className="mx-auto mt-4 max-w-2xl text-xl leading-relaxed">
           תכנון ועיצוב של אדריכלית, עם ידע וניסיון מעולם הסדר והארגון: מחשבה על כל פרט, על הדרך שבה משתמשים בכל חפץ,
