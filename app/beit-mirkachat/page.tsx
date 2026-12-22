@@ -109,12 +109,18 @@ const FAQ = [
   },
 ];
 
+type Testimonial = { _id: string; clientName: string; quote: string };
+
 export default async function BeitMirkachatPage() {
-  // Only the header (logo + name) comes from Sanity: a CMS hiccup drops the
-  // header instead of failing the page.
-  const about = await client
-    .fetch<{ name?: string; logo?: unknown } | null>(`*[_type == "about"][0]{name, logo}`)
+  // The header (logo + name) and the testimonials come from Sanity: a CMS
+  // hiccup drops them instead of failing the page.
+  const data = await client
+    .fetch<{ about: { name?: string; logo?: unknown } | null; testimonials: Testimonial[] | null } | null>(
+      `{"about": *[_type == "about"][0]{name, logo}, "testimonials": *[_type == "testimonial"] | order(order asc){_id, clientName, quote}}`
+    )
     .catch(() => null);
+  const about = data?.about ?? null;
+  const testimonials = data?.testimonials ?? [];
 
   return (
     <main className="flex-1 text-brand-ink [&_h1]:text-balance [&_h2]:text-balance [&_p]:text-pretty [&_li]:text-pretty" style={PAPER}>
@@ -296,8 +302,40 @@ export default async function BeitMirkachatPage() {
         <FilmCard src="/beit-mirkachat/cabinet.mp4" poster="/beit-mirkachat/cabinet-poster.jpg" label="סרטון: ארון כניסה משולב בויטרינה וספרייה בסלון" />
       </section>
 
-      {/* ── Worth it + offer ──────────────────────────────────── */}
+      {/* ── Testimonials ──────────────────────────────────────── */}
       <section className="bg-white/55">
+        <div className="mx-auto max-w-5xl px-6 py-20">
+          <h2 className={`text-center ${HAND} text-6xl text-brand`}>לקוחות מספרים על מירי</h2>
+          <figure className="mx-auto mt-12 max-w-[440px]">
+            {/* A real screenshot of a client's e-mail, with the names blurred. */}
+            <div className="-rotate-1 overflow-hidden rounded-2xl border border-[#b5707a]/25 bg-[#f6f9fe] shadow-[0_16px_40px_-22px_rgba(74,44,48,.45)]">
+              <Image
+                src={`${IMG}/review-mail.webp`}
+                alt="צילום מסך של התכתבות במייל עם לקוחות: אבל את באמת מדייקת אותנו ועוזרת לקבל החלטות. את יודעת לשאול את השאלות הנכונות שיעזרו לנו להבין מה הכי חשוב ועל מה כדאי לוותר"
+                width={738}
+                height={1172}
+                className="h-auto w-full"
+              />
+            </div>
+            <figcaption className={`mt-5 text-center text-base ${ROSE}`}>מתוך התכתבות עם לקוחות, דצמבר 2026</figcaption>
+          </figure>
+          {testimonials.length > 0 ? (
+            <div className="mx-auto mt-10 max-w-4xl gap-5 sm:columns-2">
+              {testimonials.map((t) => (
+                <figure key={t._id} className="mb-5 break-inside-avoid rounded-2xl border border-[#b5707a]/25 bg-white/70 p-6">
+                  <blockquote>
+                    <p className="whitespace-pre-line text-lg leading-relaxed">&rdquo;{t.quote.trim()}&ldquo;</p>
+                  </blockquote>
+                  <figcaption className={`mt-3 text-base font-semibold ${ROSE}`}>{t.clientName}</figcaption>
+                </figure>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      </section>
+
+      {/* ── Worth it + offer ──────────────────────────────────── */}
+      <section>
         <div className="mx-auto max-w-3xl px-6 py-20 text-center">
           <p className={`${HAND} text-5xl text-brand sm:text-6xl`}>
             <span className="whitespace-nowrap">מטר בבית במרכז הארץ</span>{" "}
@@ -307,7 +345,7 @@ export default async function BeitMirkachatPage() {
             חדר שלם שווה מאות אלפים. אז למה שדווקא הוא יהיה החדר שהכי פחות נעים להיכנס אליו? ומה לא שווה, כדי להרגיש טוב
             בבית שלכם.
           </p>
-          <div className="mx-auto mt-12 max-w-xl rounded-3xl border-2 border-dashed border-[#b5707a]/60 bg-[#faf6f1] px-6 py-8">
+          <div className="mx-auto mt-12 max-w-xl rounded-3xl border-2 border-dashed border-[#b5707a]/60 bg-white/70 px-6 py-8">
             <p className={`${HAND} text-5xl text-brand`}>מחיר מיוחד</p>
             <p className="mt-2 text-xl font-semibold">
               <span className="whitespace-nowrap">ל־5 החדרים הראשונים</span>{" "}
@@ -321,17 +359,19 @@ export default async function BeitMirkachatPage() {
       </section>
 
       {/* ── Miri ──────────────────────────────────────────────── */}
-      <section className="mx-auto max-w-3xl px-6 py-20 text-center">
+      <section className="bg-white/55">
+        <div className="mx-auto max-w-3xl px-6 py-20 text-center">
         <h2 className={`${HAND} text-6xl text-brand`}>נעים להכיר</h2>
         <p className="mt-6 text-xl leading-relaxed">
           מירי פרידלנד, אדריכלית ומעצבת פנים. בכל תכנון היא מתחילה מהשאלה איפה כל דבר צריך להיות ואיך משתמשים בו – ומשם
           מגיע גם היופי.
         </p>
         <Sketch name="signature" alt="החתימה של מירי" w={233} h={384} className="mx-auto mt-6 w-24" />
+        </div>
       </section>
 
       {/* ── Questions ─────────────────────────────────────────── */}
-      <section className="mx-auto max-w-3xl px-6 pb-20">
+      <section className="mx-auto max-w-3xl px-6 py-20">
         <h2 className={`text-center ${HAND} text-6xl text-brand`}>שאלות ותשובות</h2>
         <div className="mt-10 space-y-3">
           {FAQ.map((f) => (
