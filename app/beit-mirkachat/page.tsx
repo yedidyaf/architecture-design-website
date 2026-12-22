@@ -120,16 +120,14 @@ export default async function BeitMirkachatPage() {
     <main className="flex-1 text-brand-ink [&_h1]:text-balance [&_h2]:text-balance [&_p]:text-pretty [&_li]:text-pretty" style={PAPER}>
       {/* ── Opening ───────────────────────────────────────────── */}
       <section className="mx-auto max-w-5xl px-6 pb-24 pt-8">
-        <Link href="/" className="mx-auto flex w-fit items-center gap-3" aria-label={about?.name ?? SITE_NAME}>
+        <Link href="/" className="mx-auto flex w-fit flex-col items-center text-center" aria-label={about?.name ?? SITE_NAME}>
           {about?.logo ? (
-            <span className="relative h-11 w-11 shrink-0">
-              <Image src={urlFor(about.logo as never).width(120).height(120).fit("max").url()} alt="" fill className="object-contain" sizes="44px" />
+            <span className="relative mb-4 h-16 w-16 shrink-0">
+              <Image src={urlFor(about.logo as never).width(192).height(192).fit("max").url()} alt="" fill className="object-contain" sizes="64px" />
             </span>
           ) : null}
-          <span className="flex flex-col items-start">
-            <span className="brand-name font-brand-name whitespace-nowrap text-3xl leading-none">{about?.name ?? SITE_NAME}</span>
-            <span className="mt-1 whitespace-nowrap text-sm text-brand-ink/70">אדריכלות ועיצוב פנים</span>
-          </span>
+          <span className="brand-name font-brand-name whitespace-nowrap text-4xl leading-none">{about?.name ?? SITE_NAME}</span>
+          <span className="mt-2 whitespace-nowrap text-base text-brand-ink/70">אדריכלות ועיצוב פנים</span>
         </Link>
 
         <div className="mt-16 grid items-center gap-14 md:grid-cols-2 md:gap-14">
@@ -137,14 +135,18 @@ export default async function BeitMirkachatPage() {
             <p className={`text-lg ${ROSE}`}>מסלול ייחודי</p>
             <h1 className={`mt-2 ${HAND} text-7xl text-brand sm:text-8xl`}>בית מרקחת</h1>
             <p className="mt-8 text-2xl font-semibold leading-snug">
-              תכנון ועיצוב נקודתי לחדר אחד בבית,
+              תכנון ועיצוב נקודתי
+              <br />
+              לחדר אחד בבית,
               <br />
               בדגש על סדר וארגון.
             </p>
             <p className="mt-6 text-xl leading-relaxed text-brand-ink/85">
               יש בבית חדר שפשוט לא נשאר מסודר?
               <br />
-              תוך שבוע הוא יכול להיות חדר מעוצב ומסודר – שנשאר ככה.
+              תוך שבוע הוא יכול להיות
+              <br />
+              חדר מעוצב ומסודר – שנשאר ככה.
             </p>
             <div className="mt-10 md:flex md:justify-start">
               <CallButton />
