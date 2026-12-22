@@ -74,7 +74,7 @@ const STEPS = [
   ["שאלון קצר מהבית", "מי משתמש בחדר, מה מפריע, ומה צריך להיכנס אליו."],
   ["מודדים הכל", "מידות החדר והרהיטים שכבר יש, כדי שהתכנון יתאים בדיוק."],
   ["שולחים תמונות של החדר", "התמונות והמידות הן הבסיס לתכנון."],
-  ["שיחת תכנון וחידוד", "בזום או בפגישה: מדברים על החדר ומדייקים יחד את הצרכים."],
+  ["שיחת תכנון וחידוד", "בזום: מדברים על החדר ומדייקים יחד את הצרכים."],
   ["תכנון ועיצוב מדויק לצרכים", "כל חפץ מקבל את המקום שמתאים לו, לפי הדרך שבה משתמשים בו."],
   ["מקבלים את התכנית", "תכנית העמדה, רשימת רכישות מדויקת וסדר פעולות לביצוע."],
 ];
@@ -89,24 +89,20 @@ const DELIVERABLES = [
 
 const FAQ = [
   {
-    q: "את מגיעה לסדר את החדר?",
-    a: "לא. אני לא מסדרת בתים – אני מתכננת ומעצבת את החדר כך שהסדר בנוי לתוכו. מקבלים תכנית העמדה, רשימת רכישות וסדר פעולות, והשינוי עצמו לוקח בערך שבוע.",
+    q: "מה את עושה ומה נשאר לנו?",
+    a: "אני מתכננת ומעצבת את החדר, כך שהסדר בנוי לתוכו. אתם מקבלים תכנית העמדה, רשימת רכישות וסדר פעולות ברור, ומבצעים לפיהם את השינוי בעצמכם.",
   },
   {
-    q: "צריך לשפץ?",
-    a: "לא. עובדים עם החדר כמו שהוא: תכנון נכון, הרהיטים הנכונים במקום הנכון, וסדר.",
+    q: "אפשר לעשות את זה בלי שיפוץ?",
+    a: "כן. עובדים עם החדר כמו שהוא: תכנון נכון, והרהיטים הנכונים במקום הנכון. ואם יש צורך בשינוי נקודתי וקל, אפשר לשלב אותו במסגרת התכנון הממוקד.",
   },
   {
-    q: "יש לנו כבר רהיטים. צריך להחליף?",
-    a: "לא בהכרח. שומרים על מה שעובד ומוסיפים רק את מה שחסר. רשימת הרכישות כוללת רק את מה שבאמת צריך.",
+    q: "אפשר להשתמש ברהיטים שכבר יש לנו?",
+    a: "בהחלט. שומרים על מה שעובד ומוסיפים את מה שחסר. רשימת הרכישות כוללת רק את מה שבאמת צריך.",
   },
   {
-    q: "זה רק לחדרי ילדים?",
-    a: "לא. בית מרקחת מתאים לכל חדר או אזור בבית שלא מצליח להישאר מסודר: חדר ילדים, חדר שינה, כניסה, ארון.",
-  },
-  {
-    q: "כמה זה עולה?",
-    a: "1,500 ₪ לתכנון חדר אחד. ל־5 החדרים הראשונים שמצטרפים – 380 ₪ בלבד. הרהיטים והאביזרים לא כלולים: קונים אותם בנפרד, לפי רשימת הרכישות.",
+    q: "לאילו חדרים זה מתאים?",
+    a: "לכל חדר או אזור בבית שקשה לשמור בו על סדר: חדר ילדים, חדר שינה, כניסה, ארון.",
   },
 ];
 
@@ -148,13 +144,6 @@ export default async function BeitMirkachatPage() {
               <br />
               בדגש על סדר וארגון.
             </p>
-            <p className="mt-6 text-xl leading-relaxed text-brand-ink/85">
-              יש בבית חדר שפשוט לא נשאר מסודר?
-              <br />
-              תוך שבוע הוא יכול להיות
-              <br />
-              חדר מעוצב ומסודר – שנשאר ככה.
-            </p>
             <div className="mt-10 md:flex md:justify-start">
               <CallButton />
             </div>
@@ -191,9 +180,9 @@ export default async function BeitMirkachatPage() {
       {/* ── Design + order ────────────────────────────────────── */}
       <section className="mx-auto max-w-4xl px-6 py-20 text-center">
         <p className={`${HAND} text-5xl text-brand sm:text-6xl`}>מה שווה בית יפה?</p>
-        <p className="mt-2 text-xl">אם לא רואים אותו מרוב בלגן.</p>
+        <p className="mt-2 text-xl">אם לא רואים אותו מרוב בלגן...</p>
         <p className={`mt-8 ${HAND} text-5xl text-brand sm:text-6xl`}>ומה שווה רהיט מרשים?</p>
-        <p className="mt-2 text-xl">אם הוא לא מכיל את מה שאמור להיות בו.</p>
+        <p className="mt-2 text-xl">אם הוא לא מכיל את מה שאמור להיות בו...</p>
         <Underline className="mt-10" />
         <h2 className="mt-8 text-[22px] font-bold leading-snug sm:text-3xl">
           בית מרקחת:
@@ -230,8 +219,15 @@ export default async function BeitMirkachatPage() {
           <div className="text-center md:text-right">
             <h2 className={`${HAND} text-6xl text-brand`}>למה ״בית מרקחת״?</h2>
             <p className="mt-6 text-xl leading-relaxed">
-              בבית מרקחת אף אחד לא מחפש. לכל דבר יש מגירה, וכל מגירה בנויה בדיוק למה שיש בה. ככה החדר שלכם יכול להרגיש:
-              כל דבר במקום שמתאים לו, וקל להחזיר אותו לשם.
+              בבית מרקחת הכל מאורגן, נקי בעין,
+              <br />
+              וכל דבר נמצא במקומו.
+              <br />
+              ככה גם החדר שלכם יכול להרגיש.
+            </p>
+            <p className={`mt-6 ${HAND} text-4xl text-brand sm:text-5xl`}>
+              <span className="whitespace-nowrap">וכשהכל מסודר –</span>{" "}
+              <span className="whitespace-nowrap">זו ממש תרופה לנפש.</span>
             </p>
           </div>
         </div>
@@ -256,7 +252,7 @@ export default async function BeitMirkachatPage() {
                 <span className="whitespace-nowrap">ותוך שבוע:</span>{" "}
                 <span className="whitespace-nowrap">חדר מעוצב ומחודש</span>
               </p>
-              <p className="mt-2 text-lg text-white/90">מתוכנן לפי הצרכים, במינימום זמן ומאמץ. ובזכות התכנון – הסדר נשמר לאורך זמן.</p>
+              <p className="mt-2 text-lg text-white/90">מתוכנן לפי הצרכים, במינימום זמן ומאמץ. ובזכות התכנון החכם – הסדר נשמר לאורך זמן.</p>
             </li>
           </ol>
           <FilmCard src="/beit-mirkachat/road.mp4" poster="/beit-mirkachat/road-poster.jpg" label="סרטון מצויר: הדרך לבית מרקחת" />
@@ -290,7 +286,7 @@ export default async function BeitMirkachatPage() {
       {/* ── From Miri's work ──────────────────────────────────── */}
       <section className="mx-auto grid max-w-5xl items-center gap-12 px-6 py-20 md:grid-cols-[1fr_320px] md:gap-16">
         <div className="text-center md:text-right">
-          <p className={`text-lg ${ROSE}`}>מהעבודות של מירי</p>
+          <p className={`text-lg ${ROSE}`}>מהעבודות שלי</p>
           <h2 className={`${HAND} text-6xl text-brand`}>
             <span className="whitespace-nowrap">ארון כניסה</span>{" "}
             <span className="whitespace-nowrap">שהוא גם מחיצה</span>
@@ -344,16 +340,6 @@ export default async function BeitMirkachatPage() {
               <span className="whitespace-nowrap">ל־5 החדרים הראשונים</span>{" "}
               <span className="whitespace-nowrap">שמצטרפים לבית מרקחת</span>
             </p>
-            <div className="mt-6 flex items-end justify-center gap-6">
-              <p className="pb-1 text-xl text-brand-ink/60">
-                <span className="sr-only">מחיר רגיל: </span>
-                <s className="whitespace-nowrap">1,500 ₪</s>
-              </p>
-              <p className="whitespace-nowrap text-5xl font-bold leading-none text-brand">
-                <span className="sr-only">מחיר מיוחד: </span>380 ₪
-              </p>
-            </div>
-            <p className="mt-3 text-lg text-brand-ink/80">לתכנון חדר אחד</p>
             <div className="mt-7">
               <CallButton />
             </div>
@@ -366,8 +352,8 @@ export default async function BeitMirkachatPage() {
         <div className="mx-auto max-w-3xl px-6 py-20 text-center">
         <h2 className={`${HAND} text-6xl text-brand`}>נעים להכיר</h2>
         <p className="mt-6 text-xl leading-relaxed">
-          מירי פרידלנד, אדריכלית ומעצבת פנים. בכל תכנון היא מתחילה מהשאלה איפה כל דבר צריך להיות ואיך משתמשים בו – ומשם
-          מגיע גם היופי.
+          אני מירי פרידלנד, אדריכלית ומעצבת פנים. בכל תכנון אני מתחילה מהשאלה איפה כל דבר צריך להיות ואיך משתמשים בו –
+          ומשם מגיע גם היופי.
         </p>
         <Sketch name="signature" alt="החתימה של מירי" w={233} h={384} className="mx-auto mt-6 w-24" />
         </div>
