@@ -334,18 +334,10 @@ export default async function BeitMirkachatPage() {
         </div>
       </section>
 
-      {/* ── Worth it + offer ──────────────────────────────────── */}
+      {/* ── Offer ─────────────────────────────────────────────── */}
       <section>
         <div className="mx-auto max-w-3xl px-6 py-20 text-center">
-          <p className={`${HAND} text-5xl text-brand sm:text-6xl`}>
-            <span className="whitespace-nowrap">מטר בבית במרכז הארץ</span>{" "}
-            <span className="whitespace-nowrap">עולה עשרות אלפי שקלים</span>
-          </p>
-          <p className="mt-6 text-xl leading-relaxed">
-            חדר שלם שווה מאות אלפים. אז למה שדווקא הוא יהיה החדר שהכי פחות נעים להיכנס אליו? ומה לא שווה, כדי להרגיש טוב
-            בבית שלכם.
-          </p>
-          <div className="mx-auto mt-12 max-w-xl rounded-3xl border-2 border-dashed border-[#b5707a]/60 bg-white/70 px-6 py-8">
+          <div className="mx-auto max-w-xl rounded-3xl border-2 border-dashed border-[#b5707a]/60 bg-white/70 px-6 py-8">
             <p className={`${HAND} text-5xl text-brand`}>מחיר מיוחד</p>
             <p className="mt-2 text-xl font-semibold">
               <span className="whitespace-nowrap">ל־5 החדרים הראשונים</span>{" "}
