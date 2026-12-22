@@ -108,10 +108,16 @@ const FAQ = [
 
 const REVIEW_SHOTS = [
   {
-    img: "review-rachel",
+    img: "review-rachel-a",
     h: 714,
     alt: "צילום מסך של מייל המלצה: מירי תכננה את הדירה שלנו בדיוק לשביעות רצוננו. כשלב מקדים ביקרה בביתנו, שמעה את רצונותינו והכינה 3 סקיצות מדהימות! לנו נותר רק לבחור... אין על התכנון שלה, הכל מדויק ובנוחות מקסימלית. גם הקבלן נהנה מאד מהיסודיות והמקצועיות, השרטוט, ההדפסות והחשיבה לפרטים קטנים כגדולים. במהלך השיפוץ, בכל שאלה שצצה, היתה זמינה לענות ולבדוק ולבקר בשטח.",
     caption: "רחל א. מהמרכז",
+  },
+  {
+    img: "review-leah",
+    h: 828,
+    alt: "צילום מסך של הודעת המלצה: שמחה להמליץ על האדריכלית המיוחדת מירי פרידלנד. מירי עיצבה את מטבח החלומות שלי. היתה קשובה לצרכים ולעדיפויות שלי. הכל מוקם באופן מושלם, נגיש ובטוב טעם ודעת. לפתע נוצר מטבח מרווח בקו נקי ואלגנטי. מירי ליוותה אותי בבחירת החומרים האיכותיים, הצבעים, החיפויים, כיורים, ריצוף ועוד. עד היום, 4 שנים לאחר סיום העבודה, אנשים מתפעלים מהיופי ומהאיכות. אינני שוכחת את החוויה הנעימה והמיוחדת בעבודה עם מירי, ובפרט את היותה רגישה וקשובה לכל הפרטים החשובים לי, מהשלחן והכסאות ועד למדפי הנוי.",
+    caption: "לאה",
   },
   {
     img: "review-mail",
@@ -122,7 +128,7 @@ const REVIEW_SHOTS = [
 ];
 
 // Sanity testimonials already shown here as a screenshot.
-const SHOWN_AS_SHOT = ["95c7a356-554f-4d90-98bc-38e65c02861a"];
+const SHOWN_AS_SHOT = ["95c7a356-554f-4d90-98bc-38e65c02861a", "ed4b70e9-68c7-448e-b6c3-f954532c07fa"];
 
 type Testimonial = { _id: string; clientName: string; quote: string };
 
@@ -322,9 +328,9 @@ export default async function BeitMirkachatPage() {
         <div className="mx-auto max-w-5xl px-6 py-20">
           <h2 className={`text-center ${HAND} text-6xl text-brand`}>לקוחות מספרים על מירי</h2>
           {/* Real screenshots, with surnames and photos blurred. */}
-          <div className="mx-auto mt-12 grid max-w-4xl items-start gap-12 md:grid-cols-2">
+          <div className="mx-auto mt-12 max-w-4xl gap-12 md:columns-2">
             {REVIEW_SHOTS.map((r, i) => (
-              <figure key={r.img} className="mx-auto w-full max-w-[440px]">
+              <figure key={r.img} className="mx-auto w-full max-w-[440px] break-inside-avoid px-2 pb-12 pt-3">
                 <div className={`${i % 2 ? "rotate-1" : "-rotate-1"} overflow-hidden rounded-2xl border border-[#b5707a]/25 bg-[#f6f9fe] shadow-[0_16px_40px_-22px_rgba(74,44,48,.45)]`}>
                   <Image src={`${IMG}/${r.img}.webp`} alt={r.alt} width={738} height={r.h} className="h-auto w-full" />
                 </div>
@@ -333,7 +339,7 @@ export default async function BeitMirkachatPage() {
             ))}
           </div>
           {testimonials.length > 0 ? (
-            <div className="mx-auto mt-10 max-w-4xl gap-5 sm:columns-2">
+            <div className="mx-auto max-w-4xl gap-5 sm:columns-2">
               {testimonials.map((t) => (
                 <figure key={t._id} className="mb-5 break-inside-avoid rounded-2xl border border-[#b5707a]/25 bg-white/70 p-6">
                   <blockquote>
