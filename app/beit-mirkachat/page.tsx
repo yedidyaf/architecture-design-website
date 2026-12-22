@@ -326,7 +326,7 @@ export default async function BeitMirkachatPage() {
       {/* ── Testimonials ──────────────────────────────────────── */}
       <section className="bg-white/55">
         <div className="mx-auto max-w-5xl px-6 py-20">
-          <h2 className={`text-center ${HAND} text-6xl text-brand`}>לקוחות מספרים על מירי</h2>
+          <h2 className={`text-center ${HAND} text-6xl text-brand`}>לקוחות מספרים</h2>
           {/* Real screenshots, with surnames and photos blurred. */}
           <div className="mx-auto mt-12 max-w-4xl gap-12 md:columns-2">
             {REVIEW_SHOTS.map((r, i) => (
