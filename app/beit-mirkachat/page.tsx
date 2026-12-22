@@ -103,7 +103,7 @@ const FAQ = [
   },
   {
     q: "לאילו חדרים זה מתאים?",
-    a: "לכל חדר או אזור בבית שקשה לשמור בו על סדר: חדר ילדים, חדר שינה, כניסה, ארון.",
+    a: "לכל חדר או אזור בבית: חדר ילדים, חדר שינה, מטבח, ארון כניסה.",
   },
 ];
 
@@ -112,37 +112,25 @@ const REVIEW_SHOTS = [
     img: "review-rachel-a",
     h: 714,
     alt: "צילום מסך של מייל המלצה: מירי תכננה את הדירה שלנו בדיוק לשביעות רצוננו. כשלב מקדים ביקרה בביתנו, שמעה את רצונותינו והכינה 3 סקיצות מדהימות! לנו נותר רק לבחור... אין על התכנון שלה, הכל מדויק ובנוחות מקסימלית. גם הקבלן נהנה מאד מהיסודיות והמקצועיות, השרטוט, ההדפסות והחשיבה לפרטים קטנים כגדולים. במהלך השיפוץ, בכל שאלה שצצה, היתה זמינה לענות ולבדוק ולבקר בשטח.",
-    caption: "רחל א. מהמרכז",
   },
   {
     img: "review-leah",
     h: 828,
     alt: "צילום מסך של הודעת המלצה: שמחה להמליץ על האדריכלית המיוחדת מירי פרידלנד. מירי עיצבה את מטבח החלומות שלי. היתה קשובה לצרכים ולעדיפויות שלי. הכל מוקם באופן מושלם, נגיש ובטוב טעם ודעת. לפתע נוצר מטבח מרווח בקו נקי ואלגנטי. מירי ליוותה אותי בבחירת החומרים האיכותיים, הצבעים, החיפויים, כיורים, ריצוף ועוד. עד היום, 4 שנים לאחר סיום העבודה, אנשים מתפעלים מהיופי ומהאיכות. אינני שוכחת את החוויה הנעימה והמיוחדת בעבודה עם מירי, ובפרט את היותה רגישה וקשובה לכל הפרטים החשובים לי, מהשלחן והכסאות ועד למדפי הנוי.",
-    caption: "לאה",
   },
   {
     img: "review-mail",
     h: 1172,
     alt: "צילום מסך של התכתבות במייל עם לקוחות: אבל את באמת מדייקת אותנו ועוזרת לקבל החלטות. את יודעת לשאול את השאלות הנכונות שיעזרו לנו להבין מה הכי חשוב ועל מה כדאי לוותר",
-    caption: "מתוך התכתבות עם לקוחות, דצמבר 2026",
   },
 ];
 
-// Sanity testimonials already shown here as a screenshot.
-const SHOWN_AS_SHOT = ["95c7a356-554f-4d90-98bc-38e65c02861a", "ed4b70e9-68c7-448e-b6c3-f954532c07fa"];
-
-type Testimonial = { _id: string; clientName: string; quote: string };
-
 export default async function BeitMirkachatPage() {
-  // The header (logo + name) and the testimonials come from Sanity: a CMS
-  // hiccup drops them instead of failing the page.
-  const data = await client
-    .fetch<{ about: { name?: string; logo?: unknown } | null; testimonials: Testimonial[] | null } | null>(
-      `{"about": *[_type == "about"][0]{name, logo}, "testimonials": *[_type == "testimonial"] | order(order asc){_id, clientName, quote}}`
-    )
+  // The header (logo + name) comes from Sanity: a CMS hiccup drops the logo
+  // instead of failing the page.
+  const about = await client
+    .fetch<{ name?: string; logo?: unknown } | null>(`*[_type == "about"][0]{name, logo}`)
     .catch(() => null);
-  const about = data?.about ?? null;
-  const testimonials = (data?.testimonials ?? []).filter((t) => !SHOWN_AS_SHOT.includes(t._id));
 
   return (
     <main className="flex-1 text-brand-ink [&_h1]:text-balance [&_h2]:text-balance [&_p]:text-pretty [&_li]:text-pretty" style={PAPER}>
@@ -331,26 +319,13 @@ export default async function BeitMirkachatPage() {
           {/* Real screenshots, with surnames and photos blurred. */}
           <div className="mx-auto mt-12 max-w-4xl gap-12 md:columns-2">
             {REVIEW_SHOTS.map((r, i) => (
-              <figure key={r.img} className="mx-auto w-full max-w-[440px] break-inside-avoid px-2 pb-12 pt-3">
+              <div key={r.img} className="mx-auto w-full max-w-[440px] break-inside-avoid px-2 pb-9 pt-3">
                 <div className={`${i % 2 ? "rotate-1" : "-rotate-1"} overflow-hidden rounded-2xl border border-[#b5707a]/25 bg-[#f6f9fe] shadow-[0_16px_40px_-22px_rgba(74,44,48,.45)]`}>
                   <Image src={`${IMG}/${r.img}.webp`} alt={r.alt} width={738} height={r.h} className="h-auto w-full" />
                 </div>
-                <figcaption className={`mt-5 text-center text-base ${ROSE}`}>{r.caption}</figcaption>
-              </figure>
+              </div>
             ))}
           </div>
-          {testimonials.length > 0 ? (
-            <div className="mx-auto max-w-4xl gap-5 sm:columns-2">
-              {testimonials.map((t) => (
-                <figure key={t._id} className="mb-5 break-inside-avoid rounded-2xl border border-[#b5707a]/25 bg-white/70 p-6">
-                  <blockquote>
-                    <p className="whitespace-pre-line text-lg leading-relaxed">&rdquo;{t.quote.trim()}&ldquo;</p>
-                  </blockquote>
-                  <figcaption className={`mt-3 text-base font-semibold ${ROSE}`}>{t.clientName}</figcaption>
-                </figure>
-              ))}
-            </div>
-          ) : null}
         </div>
       </section>
 
