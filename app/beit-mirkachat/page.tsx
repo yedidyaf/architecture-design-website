@@ -105,7 +105,7 @@ const FAQ = [
   },
   {
     q: "כמה זה עולה?",
-    a: "את כל הפרטים מירי נותנת בטלפון. כרגע יש מחיר מיוחד ל־5 החדרים הראשונים שמצטרפים.",
+    a: "1,500 ₪ לתכנון חדר אחד. ל־5 החדרים הראשונים שמצטרפים – 380 ₪ בלבד. הרהיטים והאביזרים לא כלולים: קונים אותם בנפרד, לפי רשימת הרכישות.",
   },
 ];
 
@@ -343,6 +343,16 @@ export default async function BeitMirkachatPage() {
               <span className="whitespace-nowrap">ל־5 החדרים הראשונים</span>{" "}
               <span className="whitespace-nowrap">שמצטרפים לבית מרקחת</span>
             </p>
+            <div className="mt-6 flex items-end justify-center gap-6">
+              <p className="pb-1 text-xl text-brand-ink/60">
+                <span className="sr-only">מחיר רגיל: </span>
+                <s className="whitespace-nowrap">1,500 ₪</s>
+              </p>
+              <p className="whitespace-nowrap text-5xl font-bold leading-none text-brand">
+                <span className="sr-only">מחיר מיוחד: </span>380 ₪
+              </p>
+            </div>
+            <p className="mt-3 text-lg text-brand-ink/80">לתכנון חדר אחד</p>
             <div className="mt-7">
               <CallButton />
             </div>
