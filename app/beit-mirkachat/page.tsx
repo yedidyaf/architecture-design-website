@@ -5,6 +5,7 @@ import { client } from "@/sanity/lib/client";
 import { urlFor } from "@/sanity/lib/image";
 import { PHONE_PRIMARY_DISPLAY, PHONE_PRIMARY_URL } from "@/lib/contact";
 import { SITE_NAME } from "@/lib/site";
+import BeitContactFab from "@/components/beit/BeitContactFab";
 import FilmCard from "@/components/beit/FilmCard";
 
 export const revalidate = 3600;
@@ -40,7 +41,7 @@ const IMG = "/beit-mirkachat/img";
 
 function CallButton({ children = "להצטרפות ולפרטים" }: { children?: React.ReactNode }) {
   return (
-    <div className="flex flex-col items-center">
+    <div data-call-cta="" className="flex flex-col items-center">
       <a
         href={PHONE_PRIMARY_URL}
         className="inline-flex items-center justify-center gap-3 rounded-full bg-brand px-8 py-4 text-lg font-bold text-white shadow-[0_12px_30px_-12px_rgba(159,43,53,.6)] transition-colors hover:bg-brand-hover"
@@ -402,6 +403,7 @@ export default async function BeitMirkachatPage() {
           </div>
         </div>
       </section>
+      <BeitContactFab />
     </main>
   );
 }
