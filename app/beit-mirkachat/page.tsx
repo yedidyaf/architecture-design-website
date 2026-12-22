@@ -123,6 +123,11 @@ const REVIEW_SHOTS = [
     h: 1172,
     alt: "צילום מסך של התכתבות במייל עם לקוחות: אבל את באמת מדייקת אותנו ועוזרת לקבל החלטות. את יודעת לשאול את השאלות הנכונות שיעזרו לנו להבין מה הכי חשוב ועל מה כדאי לוותר",
   },
+  {
+    img: "review-b",
+    h: 438,
+    alt: "צילום מסך של מייל המלצה: מירי אדריכלית ומעצבת על! קולטת את הטעם של הלקוח וזורמת עם האופי שלו. נותנת את כל כולה, מקצועית מאוד, עכשווית ובעלת טעם אנין ויפה. ממליצה בחום!!",
+  },
 ];
 
 export default async function BeitMirkachatPage() {
@@ -316,7 +321,7 @@ export default async function BeitMirkachatPage() {
       <section className="bg-white/55">
         <div className="mx-auto max-w-5xl px-6 py-20">
           <h2 className={`text-center ${HAND} text-6xl text-brand`}>לקוחות מספרים</h2>
-          {/* Real screenshots, with surnames and photos blurred. */}
+          {/* Real screenshots, with surnames, addresses and photos blurred. */}
           <div className="mx-auto mt-12 max-w-4xl gap-12 md:columns-2">
             {REVIEW_SHOTS.map((r, i) => (
               <div key={r.img} className="mx-auto w-full max-w-[440px] break-inside-avoid px-2 pb-9 pt-3">
