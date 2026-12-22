@@ -111,15 +111,6 @@ const FAQ = [
 
 type Testimonial = { _id: string; clientName: string; quote: string };
 
-// From a client's e-mail (names removed). The rest of the testimonials come
-// from Sanity, where Miri manages them for the homepage too.
-const MAIL_TESTIMONIAL: Testimonial = {
-  _id: "mail-2026-12",
-  clientName: "מתוך מייל מלקוחות, דצמבר 2026",
-  quote:
-    "את באמת מדייקת אותנו ועוזרת לקבל החלטות. את יודעת לשאול את השאלות הנכונות, שיעזרו לנו להבין מה הכי חשוב ועל מה כדאי לוותר.",
-};
-
 export default async function BeitMirkachatPage() {
   // The header (logo + name) and the testimonials come from Sanity: a CMS
   // hiccup drops them instead of failing the page.
@@ -313,14 +304,21 @@ export default async function BeitMirkachatPage() {
       <section className="bg-white/55">
         <div className="mx-auto max-w-5xl px-6 py-20">
           <h2 className={`text-center ${HAND} text-6xl text-brand`}>לקוחות מספרים על מירי</h2>
-          <figure className="mx-auto mt-12 max-w-2xl rounded-3xl border-2 border-[#b5707a]/50 bg-[#faf6f1] px-7 py-8 text-center">
-            <blockquote>
-              <p className="text-2xl font-semibold leading-relaxed">&rdquo;{MAIL_TESTIMONIAL.quote}&ldquo;</p>
-            </blockquote>
-            <figcaption className={`mt-4 text-base ${ROSE}`}>{MAIL_TESTIMONIAL.clientName}</figcaption>
+          <figure className="mx-auto mt-12 max-w-[440px]">
+            {/* A real screenshot of a client's e-mail, with the names blurred. */}
+            <div className="-rotate-1 overflow-hidden rounded-2xl border border-[#b5707a]/25 bg-[#f6f9fe] shadow-[0_16px_40px_-22px_rgba(74,44,48,.45)]">
+              <Image
+                src={`${IMG}/review-mail.webp`}
+                alt="צילום מסך של התכתבות במייל עם לקוחות: אבל את באמת מדייקת אותנו ועוזרת לקבל החלטות. את יודעת לשאול את השאלות הנכונות שיעזרו לנו להבין מה הכי חשוב ועל מה כדאי לוותר"
+                width={738}
+                height={1172}
+                className="h-auto w-full"
+              />
+            </div>
+            <figcaption className={`mt-5 text-center text-base ${ROSE}`}>מתוך התכתבות עם לקוחות, דצמבר 2026</figcaption>
           </figure>
           {testimonials.length > 0 ? (
-            <div className="mx-auto mt-6 max-w-4xl gap-5 sm:columns-2">
+            <div className="mx-auto mt-10 max-w-4xl gap-5 sm:columns-2">
               {testimonials.map((t) => (
                 <figure key={t._id} className="mb-5 break-inside-avoid rounded-2xl border border-[#b5707a]/25 bg-white/70 p-6">
                   <blockquote>
