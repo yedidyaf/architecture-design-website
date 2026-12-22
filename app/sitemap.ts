@@ -17,6 +17,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 1,
     },
+    {
+      url: `${SITE_URL}/beit-mirkachat`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
     ...projects.map((p) => ({
       // Older projects may still carry Hebrew slugs; encode them for the URL.
       url: `${SITE_URL}/projects/${encodeURIComponent(p.slug)}`,

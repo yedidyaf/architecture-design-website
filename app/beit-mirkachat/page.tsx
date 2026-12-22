@@ -1,0 +1,363 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { client } from "@/sanity/lib/client";
+import { urlFor } from "@/sanity/lib/image";
+import { PHONE_PRIMARY_DISPLAY, PHONE_PRIMARY_URL } from "@/lib/contact";
+import { SITE_NAME } from "@/lib/site";
+import FilmCard from "@/components/beit/FilmCard";
+
+export const revalidate = 3600;
+
+const TITLE = "תכנית בית מרקחת";
+const DESCRIPTION =
+  "תכנון ועיצוב נקודתי לחדר אחד בבית, בדגש על סדר וארגון. תכנית העמדה, רשימת רכישות מדויקת וסדר פעולות – ותוך שבוע חדר מעוצב ומסודר, שנשאר ככה. מירי פרידלנד, אדריכלות ועיצוב פנים.";
+
+export const metadata: Metadata = {
+  title: `${TITLE} – ${SITE_NAME}`,
+  description: DESCRIPTION,
+  alternates: { canonical: "/beit-mirkachat" },
+  openGraph: {
+    title: `${TITLE} – ${SITE_NAME}`,
+    description: DESCRIPTION,
+    url: "/beit-mirkachat",
+    siteName: SITE_NAME,
+    locale: "he_IL",
+    type: "website",
+    images: [{ url: "/beit-mirkachat/og.jpg", width: 1200, height: 630, alt: "תכנית בית מרקחת – מירי פרידלנד" }],
+  },
+};
+
+const PAPER = {
+  backgroundColor: "#faf6f1",
+  backgroundImage:
+    "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .29 0 0 0 0 .17 0 0 0 0 .19 0 0 0 .045 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>\")",
+};
+
+const ROSE = "text-[#b5707a]";
+const HAND = "font-brand-name font-bold leading-[0.95]";
+const IMG = "/beit-mirkachat/img";
+
+function CallButton({ children = "להצטרפות ולפרטים" }: { children?: React.ReactNode }) {
+  return (
+    <div className="flex flex-col items-center">
+      <a
+        href={PHONE_PRIMARY_URL}
+        className="inline-flex items-center justify-center gap-3 rounded-full bg-brand px-8 py-4 text-lg font-bold text-white shadow-[0_12px_30px_-12px_rgba(159,43,53,.6)] transition-colors hover:bg-brand-hover"
+      >
+        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />
+        </svg>
+        {children}
+      </a>
+      <a href={PHONE_PRIMARY_URL} dir="ltr" className={`mt-3 ${HAND} text-5xl text-brand`}>
+        {PHONE_PRIMARY_DISPLAY}
+      </a>
+    </div>
+  );
+}
+
+function Sketch({ name, alt, w, h, className = "" }: { name: string; alt: string; w: number; h: number; className?: string }) {
+  return <Image src={`${IMG}/${name}.webp`} alt={alt} width={w} height={h} className={`h-auto ${className}`} />;
+}
+
+function Underline({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 200 20" className={`mx-auto h-4 w-40 ${className}`} fill="none" aria-hidden="true">
+      <path d="M6,12 C60,4 130,18 194,8" stroke="#b5707a" strokeWidth="2.4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+const STEPS = [
+  ["שאלון קצר מהבית", "מי משתמש בחדר, מה מפריע, ומה צריך להיכנס אליו."],
+  ["מודדים הכל", "מידות החדר והרהיטים שכבר יש, כדי שהתכנון יתאים בדיוק."],
+  ["שולחים תמונות של החדר", "התמונות והמידות הן הבסיס לתכנון."],
+  ["שיחת תכנון וחידוד", "בזום או בפגישה: מדברים על החדר ומדייקים יחד את הצרכים."],
+  ["תכנון ועיצוב מדויק לצרכים", "כל חפץ מקבל את המקום שמתאים לו, לפי הדרך שבה משתמשים בו."],
+  ["מקבלים את התכנית", "תכנית העמדה, רשימת רכישות מדויקת וסדר פעולות לביצוע."],
+];
+
+const DELIVERABLES = [
+  ["הדמיה של החדר", "רואים איך החדר ייראה, עוד לפני שקונים משהו."],
+  ["תכנית העמדה מדויקת", "איפה כל רהיט עומד, עם המידות."],
+  ["כל רהיט – ומה הוא מכיל", "מה נכנס לכל מדף ומגירה, ובאיזה גובה."],
+  ["רשימת רכישות מדויקת", "רק מה שצריך. מה שכבר יש בבית לא נכנס אליה."],
+  ["סדר פעולות", "שלב אחרי שלב, כדי שהשינוי יקרה בקלות."],
+];
+
+const FAQ = [
+  {
+    q: "את מגיעה לסדר את החדר?",
+    a: "לא. אני לא מסדרת בתים – אני מתכננת ומעצבת את החדר כך שהסדר בנוי לתוכו. מקבלים תכנית העמדה, רשימת רכישות וסדר פעולות, והשינוי עצמו לוקח בערך שבוע.",
+  },
+  {
+    q: "צריך לשפץ?",
+    a: "לא. עובדים עם החדר כמו שהוא: תכנון נכון, הרהיטים הנכונים במקום הנכון, וסדר.",
+  },
+  {
+    q: "יש לנו כבר רהיטים. צריך להחליף?",
+    a: "לא בהכרח. שומרים על מה שעובד ומוסיפים רק את מה שחסר. רשימת הרכישות כוללת רק את מה שבאמת צריך.",
+  },
+  {
+    q: "זה רק לחדרי ילדים?",
+    a: "לא. בית מרקחת מתאים לכל חדר או אזור בבית שלא מצליח להישאר מסודר: חדר ילדים, חדר שינה, כניסה, ארון.",
+  },
+  {
+    q: "כמה זה עולה?",
+    a: "את כל הפרטים מירי נותנת בטלפון. כרגע יש מחיר מיוחד ל־5 החדרים הראשונים שמצטרפים.",
+  },
+];
+
+export default async function BeitMirkachatPage() {
+  // Only the header (logo + name) comes from Sanity: a CMS hiccup drops the
+  // header instead of failing the page.
+  const about = await client
+    .fetch<{ name?: string; logo?: unknown } | null>(`*[_type == "about"][0]{name, logo}`)
+    .catch(() => null);
+
+  return (
+    <main className="flex-1 text-brand-ink [&_h1]:text-balance [&_h2]:text-balance [&_p]:text-pretty [&_li]:text-pretty" style={PAPER}>
+      {/* ── Opening ───────────────────────────────────────────── */}
+      <section className="mx-auto max-w-5xl px-6 pb-24 pt-8">
+        <Link href="/" className="mx-auto flex w-fit items-center gap-3" aria-label={about?.name ?? SITE_NAME}>
+          {about?.logo ? (
+            <span className="relative h-11 w-11 shrink-0">
+              <Image src={urlFor(about.logo as never).width(120).height(120).fit("max").url()} alt="" fill className="object-contain" sizes="44px" />
+            </span>
+          ) : null}
+          <span className="flex flex-col items-start">
+            <span className="brand-name font-brand-name whitespace-nowrap text-3xl leading-none">{about?.name ?? SITE_NAME}</span>
+            <span className="mt-1 whitespace-nowrap text-sm text-brand-ink/70">אדריכלות ועיצוב פנים</span>
+          </span>
+        </Link>
+
+        <div className="mt-16 grid items-center gap-14 md:grid-cols-2 md:gap-14">
+          <div className="text-center md:text-right">
+            <p className={`text-lg ${ROSE}`}>מסלול ייחודי</p>
+            <h1 className={`mt-2 ${HAND} text-7xl text-brand sm:text-8xl`}>בית מרקחת</h1>
+            <p className="mt-8 text-2xl font-semibold leading-snug">
+              תכנון ועיצוב נקודתי לחדר אחד בבית,
+              <br />
+              בדגש על סדר וארגון.
+            </p>
+            <p className="mt-6 text-xl leading-relaxed text-brand-ink/85">
+              יש בבית חדר שפשוט לא נשאר מסודר?
+              <br />
+              תוך שבוע הוא יכול להיות חדר מעוצב ומסודר – שנשאר ככה.
+            </p>
+            <div className="mt-10 md:flex md:justify-start">
+              <CallButton />
+            </div>
+            <p className={`mt-6 text-base font-semibold ${ROSE}`}>
+              <span className="whitespace-nowrap">מחיר מיוחד ל־5 החדרים</span>{" "}
+              <span className="whitespace-nowrap">הראשונים שמצטרפים</span>
+            </p>
+          </div>
+          <Sketch name="neat" alt="ציור קווי: חדר מסודר, לכל דבר תא משלו, וילד מחזיר מכונית למקומה" w={900} h={564} className="mx-auto w-full max-w-[460px]" />
+        </div>
+      </section>
+
+      {/* ── The problem ───────────────────────────────────────── */}
+      <section className="bg-white/55">
+        <div className="mx-auto grid max-w-5xl items-center gap-10 px-6 py-20 md:grid-cols-[1fr_320px] md:gap-16">
+          <div className="text-center md:text-right">
+            <h2 className={`${HAND} text-6xl text-brand`}>מכירים את זה?</h2>
+            <p className="mt-6 text-xl leading-relaxed">
+              מסדרים, ואחרי יומיים הכל חוזר. הארון מלא, הדברים נערמים, ו״תסדר את החדר!״ כבר לא עוזר.
+            </p>
+            <Sketch name="mess" alt="ציור קווי: חדר מבולגן, צעצועים וספרים על הרצפה" w={900} h={481} className="mx-auto my-8 w-full max-w-[420px] md:mr-0" />
+            <p className={`${HAND} text-5xl text-brand`}>
+              <span className="whitespace-nowrap">הילדים לא אשמים.</span>{" "}
+              <span className="whitespace-nowrap">וגם אתם לא.</span>
+            </p>
+            <p className="mt-4 text-xl leading-relaxed">
+              כשלדברים אין מקום שמתאים להם, הבלגן תמיד חוזר. סדר שנשאר הוא לא עניין של כוח רצון – הוא עניין של תכנון.
+            </p>
+          </div>
+          <FilmCard src="/beit-mirkachat/story.mp4" poster="/beit-mirkachat/story-poster.jpg" label="סרטון מצויר: הילדים לא אשמים" />
+        </div>
+      </section>
+
+      {/* ── Design + order ────────────────────────────────────── */}
+      <section className="mx-auto max-w-4xl px-6 py-20 text-center">
+        <p className={`${HAND} text-5xl text-brand sm:text-6xl`}>מה שווה בית יפה?</p>
+        <p className="mt-2 text-xl">אם לא רואים אותו מרוב בלגן.</p>
+        <p className={`mt-8 ${HAND} text-5xl text-brand sm:text-6xl`}>ומה שווה רהיט מרשים?</p>
+        <p className="mt-2 text-xl">אם הוא לא מכיל את מה שאמור להיות בו.</p>
+        <Underline className="mt-10" />
+        <h2 className="mt-8 text-[22px] font-bold leading-snug sm:text-3xl">
+          בית מרקחת:
+          <br />
+          <span className="whitespace-nowrap">עיצוב משולב בפרקטיקה מלאה</span>
+        </h2>
+        <p className="mx-auto mt-4 max-w-2xl text-xl leading-relaxed">
+          תכנון ועיצוב של אדריכלית, עם ידע וניסיון מעולם הסדר והארגון: מחשבה על כל פרט, על הדרך שבה משתמשים בכל חפץ,
+          ועל המקום שמתאים לו.
+        </p>
+        <div className="mx-auto mt-10 flex max-w-3xl flex-col items-center gap-3 sm:flex-row sm:justify-center sm:gap-5">
+          {[
+            ["עיצוב", "חדר שנעים להיכנס אליו"],
+            ["סדר וארגון", "כל חפץ במקום שמתאים לו"],
+          ].map(([t, d], i) => (
+            <div key={t} className="contents">
+              {i === 1 ? <span className={`${HAND} text-5xl text-[#b5707a]`} aria-hidden="true">+</span> : null}
+              <div className="w-full max-w-[240px] rounded-2xl border border-[#b5707a]/25 bg-white/60 px-5 py-4">
+                <p className="text-lg font-bold text-brand">{t}</p>
+                <p className="mt-1 text-base text-brand-ink/80">{d}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+        <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-brand-ink/85">
+          יחד, בתכנון אחד – ככה החדר נשאר יפה, כי הוא נשאר מסודר.
+        </p>
+      </section>
+
+      {/* ── The name ──────────────────────────────────────────── */}
+      <section className="bg-white/55">
+        <div className="mx-auto grid max-w-5xl items-center gap-10 px-6 py-20 md:grid-cols-2 md:gap-16">
+          <Sketch name="ph" alt="ציור קווי: ארון של בית מרקחת, מגירות קטנות עם תוויות" w={612} h={562} className="mx-auto w-full max-w-[360px]" />
+          <div className="text-center md:text-right">
+            <h2 className={`${HAND} text-6xl text-brand`}>למה ״בית מרקחת״?</h2>
+            <p className="mt-6 text-xl leading-relaxed">
+              בבית מרקחת אף אחד לא מחפש. לכל דבר יש מגירה, וכל מגירה בנויה בדיוק למה שיש בה. ככה החדר שלכם יכול להרגיש:
+              כל דבר במקום שמתאים לו, וקל להחזיר אותו לשם.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* ── How it works ──────────────────────────────────────── */}
+      <section className="mx-auto max-w-5xl px-6 py-20">
+        <h2 className={`text-center ${HAND} text-6xl text-brand`}>איך זה עובד</h2>
+        <div className="mt-12 grid items-start gap-12 md:grid-cols-[1fr_320px] md:gap-16">
+          <ol className="grid gap-4 sm:grid-cols-2">
+            {STEPS.map(([t, d], i) => (
+              <li key={t} className="flex gap-4 rounded-2xl border border-[#b5707a]/20 bg-white/60 p-5">
+                <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-[#b5707a] ${HAND} text-3xl text-brand`}>{i + 1}</span>
+                <div>
+                  <p className="text-lg font-bold">{t}</p>
+                  <p className="mt-1 text-base leading-relaxed text-brand-ink/80">{d}</p>
+                </div>
+              </li>
+            ))}
+            <li className="rounded-2xl bg-brand p-6 text-center text-white sm:col-span-2">
+              <p className={`${HAND} text-5xl`}>
+                <span className="whitespace-nowrap">ותוך שבוע:</span>{" "}
+                <span className="whitespace-nowrap">חדר מעוצב ומחודש</span>
+              </p>
+              <p className="mt-2 text-lg text-white/90">מתוכנן לפי הצרכים, במינימום זמן ומאמץ. ובזכות התכנון – הסדר נשמר לאורך זמן.</p>
+            </li>
+          </ol>
+          <FilmCard src="/beit-mirkachat/road.mp4" poster="/beit-mirkachat/road-poster.jpg" label="סרטון מצויר: הדרך לבית מרקחת" />
+        </div>
+      </section>
+
+      {/* ── What you get ──────────────────────────────────────── */}
+      <section className="bg-white/55">
+        <div className="mx-auto max-w-5xl px-6 py-20">
+          <h2 className={`text-center ${HAND} text-6xl text-brand`}>מה מקבלים בסוף?</h2>
+          <p className="mx-auto mt-4 max-w-xl text-center text-xl">ככה נראה תיק תכנון אמיתי של חדר אחד (שם הלקוחות טושטש).</p>
+          <div className="mt-12 grid items-center gap-12 md:grid-cols-[320px_1fr] md:gap-16">
+            <FilmCard src="/beit-mirkachat/plan.mp4" poster="/beit-mirkachat/plan-poster.jpg" label="סרטון: דפדוף בתיק תכנון אמיתי של חדר" />
+            <ul className="space-y-5">
+              {DELIVERABLES.map(([t, d]) => (
+                <li key={t} className="flex gap-4">
+                  <svg viewBox="0 0 24 24" className="mt-1 h-6 w-6 shrink-0" fill="none" stroke="#b5707a" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M4 12.5 9.5 18 20 6.5" />
+                  </svg>
+                  <div>
+                    <p className="text-xl font-bold">{t}</p>
+                    <p className="mt-1 text-lg leading-relaxed text-brand-ink/80">{d}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* ── From Miri's work ──────────────────────────────────── */}
+      <section className="mx-auto grid max-w-5xl items-center gap-12 px-6 py-20 md:grid-cols-[1fr_320px] md:gap-16">
+        <div className="text-center md:text-right">
+          <p className={`text-lg ${ROSE}`}>מהעבודות של מירי</p>
+          <h2 className={`${HAND} text-6xl text-brand`}>
+            <span className="whitespace-nowrap">ארון כניסה</span>{" "}
+            <span className="whitespace-nowrap">שהוא גם מחיצה</span>
+          </h2>
+          <p className="mt-6 text-xl leading-relaxed">
+            ארון כניסה משולב בויטרינה וספרייה בסלון. הוא מפריד בעדינות בין דלת הכניסה לשאר הבית, ובתוכו מקום ייעודי
+            למעילים וחליפות, ומדפים ומגירות לתיקים, לנעליים ולכל מה שהלקוחות ביקשו – וגם למה שהם לא חשבו מראש שצריך.
+          </p>
+        </div>
+        <FilmCard src="/beit-mirkachat/cabinet.mp4" poster="/beit-mirkachat/cabinet-poster.jpg" label="סרטון: ארון כניסה משולב בויטרינה וספרייה בסלון" />
+      </section>
+
+      {/* ── Worth it + offer ──────────────────────────────────── */}
+      <section className="bg-white/55">
+        <div className="mx-auto max-w-3xl px-6 py-20 text-center">
+          <p className={`${HAND} text-5xl text-brand sm:text-6xl`}>
+            <span className="whitespace-nowrap">מטר בבית במרכז הארץ</span>{" "}
+            <span className="whitespace-nowrap">עולה עשרות אלפי שקלים</span>
+          </p>
+          <p className="mt-6 text-xl leading-relaxed">
+            חדר שלם שווה מאות אלפים. אז למה שדווקא הוא יהיה החדר שהכי פחות נעים להיכנס אליו? ומה לא שווה, כדי להרגיש טוב
+            בבית שלכם.
+          </p>
+          <div className="mx-auto mt-12 max-w-xl rounded-3xl border-2 border-dashed border-[#b5707a]/60 bg-[#faf6f1] px-6 py-8">
+            <p className={`${HAND} text-5xl text-brand`}>מחיר מיוחד</p>
+            <p className="mt-2 text-xl font-semibold">
+              <span className="whitespace-nowrap">ל־5 החדרים הראשונים</span>{" "}
+              <span className="whitespace-nowrap">שמצטרפים לבית מרקחת</span>
+            </p>
+            <div className="mt-7">
+              <CallButton />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Miri ──────────────────────────────────────────────── */}
+      <section className="mx-auto max-w-3xl px-6 py-20 text-center">
+        <h2 className={`${HAND} text-6xl text-brand`}>נעים להכיר</h2>
+        <p className="mt-6 text-xl leading-relaxed">
+          מירי פרידלנד, אדריכלית ומעצבת פנים. בכל תכנון היא מתחילה מהשאלה איפה כל דבר צריך להיות ואיך משתמשים בו – ומשם
+          מגיע גם היופי.
+        </p>
+        <Sketch name="signature" alt="החתימה של מירי" w={233} h={384} className="mx-auto mt-6 w-24" />
+      </section>
+
+      {/* ── Questions ─────────────────────────────────────────── */}
+      <section className="mx-auto max-w-3xl px-6 pb-20">
+        <h2 className={`text-center ${HAND} text-6xl text-brand`}>שאלות ותשובות</h2>
+        <div className="mt-10 space-y-3">
+          {FAQ.map((f) => (
+            <details key={f.q} className="group rounded-2xl border border-[#b5707a]/25 bg-white/60 px-6 py-4 open:bg-white/85">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-xl font-bold [&::-webkit-details-marker]:hidden">
+                {f.q}
+                <span className="text-2xl text-[#b5707a] transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+              </summary>
+              <p className="mt-3 text-lg leading-relaxed text-brand-ink/85">{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      {/* ── Call ──────────────────────────────────────────────── */}
+      <section id="contact" className="bg-white/55">
+        <div className="mx-auto flex max-w-3xl flex-col items-center px-6 py-20 text-center">
+          <Sketch name="house" alt="ציור קווי: בית קטן עם לב" w={398} h={433} className="w-full max-w-[220px]" />
+          <h2 className={`mt-6 ${HAND} text-6xl text-brand sm:text-7xl`}>רוצים בית מרקחת?</h2>
+          <p className={`mt-2 text-lg font-semibold ${ROSE}`}>
+            <span className="whitespace-nowrap">מחיר מיוחד ל־5 החדרים</span>{" "}
+            <span className="whitespace-nowrap">הראשונים שמצטרפים</span>
+          </p>
+          <div className="mt-8">
+            <CallButton />
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
