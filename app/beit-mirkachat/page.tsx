@@ -6,6 +6,7 @@ import { urlFor } from "@/sanity/lib/image";
 import { PHONE_PRIMARY_DISPLAY, PHONE_PRIMARY_URL } from "@/lib/contact";
 import { SITE_NAME } from "@/lib/site";
 import BeitContactFab from "@/components/beit/BeitContactFab";
+import BeitTracker from "@/components/beit/BeitTracker";
 import FilmCard from "@/components/beit/FilmCard";
 
 export const revalidate = 3600;
@@ -412,6 +413,7 @@ export default async function BeitMirkachatPage() {
         </div>
       </section>
       <BeitContactFab />
+      <BeitTracker />
     </main>
   );
 }
