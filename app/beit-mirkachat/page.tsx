@@ -15,18 +15,34 @@ const TITLE = "תכנית בית מרקחת";
 const DESCRIPTION =
   "תכנון ועיצוב נקודתי לחדר אחד בבית, בדגש על סדר וארגון. תכנית העמדה, רשימת רכישות מדויקת וסדר פעולות – ותוך שבוע חדר מעוצב ומסודר, שנשאר ככה. מירי פרידלנד, אדריכלות ועיצוב פנים.";
 
+// Shown when the link is sent in WhatsApp and the like. Previews are cached by
+// URL there, so a changed picture needs a new file name.
+const PREVIEW_DESCRIPTION = "תכנון ועיצוב נקודתי לחדר אחד בבית, בדגש על סדר וארגון.";
+const PREVIEW_IMAGE = {
+  url: "/beit-mirkachat/og-2.jpg",
+  width: 1200,
+  height: 630,
+  alt: "תכנית בית מרקחת – מירי פרידלנד",
+};
+
 export const metadata: Metadata = {
   title: `${TITLE} – ${SITE_NAME}`,
   description: DESCRIPTION,
   alternates: { canonical: "/beit-mirkachat" },
   openGraph: {
     title: `${TITLE} – ${SITE_NAME}`,
-    description: DESCRIPTION,
+    description: PREVIEW_DESCRIPTION,
     url: "/beit-mirkachat",
     siteName: SITE_NAME,
     locale: "he_IL",
     type: "website",
-    images: [{ url: "/beit-mirkachat/og.jpg", width: 1200, height: 630, alt: "תכנית בית מרקחת – מירי פרידלנד" }],
+    images: [PREVIEW_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${TITLE} – ${SITE_NAME}`,
+    description: PREVIEW_DESCRIPTION,
+    images: [PREVIEW_IMAGE],
   },
 };
 
