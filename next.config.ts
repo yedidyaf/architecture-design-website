@@ -7,11 +7,14 @@ const nextConfig: NextConfig = {
   },
   // Short links for ads, so visits can be told apart by where they came from.
   async redirects() {
-    return BEIT_SOURCES.map((source) => ({
-      source: `/beit/${source}`,
-      destination: `${BEIT_PATH}?from=${source}`,
-      permanent: false,
-    }));
+    return [
+      {source: "/beit", destination: BEIT_PATH, permanent: false},
+      ...BEIT_SOURCES.map((source) => ({
+        source: `/beit/${source}`,
+        destination: `${BEIT_PATH}?from=${source}`,
+        permanent: false,
+      })),
+    ];
   },
 };
 
